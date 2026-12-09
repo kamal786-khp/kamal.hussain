@@ -3,161 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Kamal — Developer Portfolio" />
-  <title>Kamal | Developer Portfolio</title>
+  <meta name="description" content="Kamal Hussain — AI & Machine Learning Engineer | Computer Vision, Multimodal Deep Learning & LLMs" />
+  <meta name="author" content="Kamal Hussain" />
+  <title>Kamal Hussain | AI & ML Engineer</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
+      --bg: #0b0f14;
+      --bg-alt: #111821;
+      --card: #141c26;
       --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #2f81f7;
-      --border: #30363d;
+      --muted: #9aa7b4;
+      --accent: #4f9dff;
+      --accent-2: #7c5cff;
+      --border: #232d3a;
+      --success: #3fb950;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-alt: #ffffff;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #0969da;
+      --accent-2: #6639ba;
+      --border: #d0d7de;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      line-height: 1.65;
+      transition: background 0.25s, color 0.25s;
     }
-    .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-    header {
+    .container { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+
+    /* ---------- Header ---------- */
+    header.profile {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 28px;
       padding-bottom: 32px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 40px;
+      margin-bottom: 44px;
       flex-wrap: wrap;
     }
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
     .avatar {
-      width: 90px; height: 90px;
+      width: 110px; height: 110px;
       border-radius: 50%;
-      border: 2px solid var(--accent);
+      border: 3px solid var(--accent);
       object-fit: cover;
       background: var(--card);
+      display: block;
     }
-    header h1 { font-size: 1.9rem; }
-    header .role { color: var(--muted); font-size: 1rem; margin-top: 4px; }
+    .status-dot {
+      position: absolute;
+      bottom: 6px; right: 6px;
+      width: 16px; height: 16px;
+      background: var(--success);
+      border: 2px solid var(--bg);
+      border-radius: 50%;
+    }
+    .profile-info h1 { font-size: 2rem; line-height: 1.2; }
+    .profile-info .role {
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 4px;
+      font-size: 1rem;
+    }
+    .profile-info .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .contact-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .contact-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
 
-    section { margin-bottom: 40px; }
+    /* ---------- Sections ---------- */
+    section { margin-bottom: 48px; scroll-margin-top: 20px; }
     h2 {
-      font-size: 1.25rem;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
+      font-size: 1.35rem;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2::before {
+      content: "";
+      width: 5px; height: 22px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-radius: 3px;
     }
     p { color: var(--muted); }
+    .summary { font-size: 1rem; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+    /* ---------- Skills ---------- */
+    .skill-group { margin-bottom: 20px; }
+    .skill-group h3 {
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 600;
     }
-    .card {
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- Experience / Education cards ---------- */
+    .entry {
+      position: relative;
+      padding-left: 24px;
+      margin-bottom: 28px;
+      border-left: 2px solid var(--border);
+    }
+    .entry::before {
+      content: "";
+      position: absolute;
+      left: -7px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+    }
+    .entry h3 { font-size: 1.05rem; }
+    .entry .org {
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .entry .period {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .entry ul { margin-left: 18px; margin-top: 6px; }
+    .entry li { color: var(--muted); font-size: 0.93rem; margin-bottom: 5px; }
+
+    /* ---------- Publications ---------- */
+    .pub {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 18px;
-      transition: transform 0.15s, border-color 0.15s;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s, transform 0.15s;
     }
-    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .card h3 { font-size: 1rem; margin-bottom: 6px; }
-    .card p { font-size: 0.9rem; }
-    .card a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
-
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag {
-      background: rgba(47,129,247,0.12);
-      color: var(--accent);
-      border: 1px solid rgba(47,129,247,0.4);
-      padding: 4px 12px;
-      border-radius: 20px;
+    .pub:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .pub h3 { font-size: 0.98rem; margin-bottom: 6px; line-height: 1.4; }
+    .pub .venue {
+      color: var(--muted);
       font-size: 0.85rem;
     }
-
-    .links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .links a {
-      color: var(--text);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+    .badge {
+      display: inline-block;
+      background: rgba(79,157,255,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(79,157,255,0.4);
+      font-size: 0.7rem;
+      padding: 2px 9px;
+      border-radius: 12px;
+      margin-left: 6px;
+      vertical-align: middle;
+      font-weight: 600;
     }
-    .links a:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* ---------- Footer ---------- */
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 0.85rem;
-      padding-top: 24px;
+      padding-top: 28px;
       border-top: 1px solid var(--border);
+    }
+
+    /* ---------- Theme toggle ---------- */
+    .theme-toggle {
+      position: fixed;
+      top: 20px; right: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .theme-toggle:hover { border-color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .container { padding: 32px 18px; }
+      .profile-info h1 { font-size: 1.55rem; }
+      .avatar { width: 88px; height: 88px; }
+      header.profile { gap: 18px; }
     }
   </style>
 </head>
 <body>
+  <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+
   <div class="container">
-    <header>
-      <img class="avatar" src="https://avatars.githubusercontent.com/kamal786-khp" alt="Profile" />
-      <div>
-        <h1>Kamal</h1>
-        <p class="role">Developer · Learner · Builder</p>
+    <!-- HEADER -->
+    <header class="profile">
+      <div class="avatar-wrap">
+        <img class="avatar"
+             src="https://avatars.githubusercontent.com/kamal786-khp"
+             alt="Kamal Hussain"
+             onerror="this.src='https://ui-avatars.com/api/?name=Kamal+Hussain&size=220&background=0969da&color=fff'" />
+        <span class="status-dot" title="Open to opportunities"></span>
+      </div>
+      <div class="profile-info">
+        <h1>Kamal Hussain</h1>
+        <p class="role">AI & Machine Learning Engineer</p>
+        <p class="role" style="font-size:0.88rem; color:var(--muted); font-weight:500;">
+          Computer Vision · Multimodal Deep Learning · LLMs · GNNs
+        </p>
+        <p class="meta">📍 Braga, Portugal · PhD Candidate in Informatics</p>
+        <div class="contact-links">
+          <a href="mailto:kh.116179@gmail.com">✉️ kh.116179@gmail.com</a>
+          <a href="mailto:k.hussain@cs.qau.edu.pk">🎓 Academic</a>
+          <a href="https://linkedin.com/in/kamal-hussain-22b59416b" target="_blank" rel="noopener">💼 LinkedIn</a>
+          <a href="https://github.com/kamal786-khp" target="_blank" rel="noopener">🐙 GitHub</a>
+          <a href="tel:+351928458710">📞 +351 928 458 710</a>
+        </div>
       </div>
     </header>
 
+    <!-- SUMMARY -->
     <section>
-      <h2>About</h2>
-      <p>
-        I'm a developer passionate about building clean, functional software and
-        learning something new every day. Explore my projects and get in touch below.
+      <h2>Professional Summary</h2>
+      <p class="summary">
+        Research-driven AI and Machine Learning Engineer (PhD Candidate in Informatics) with
+        <strong>7+ years of experience</strong> designing, training, and deploying Deep Learning,
+        Computer Vision, NLP, LLM, and Graph Neural Network solutions. Proven track record leading
+        end-to-end AI R&amp;D across autonomous systems, clinical healthcare imaging, real-time
+        telemetry analytics, and Virtual Reality simulation environments — supported by Q1
+        peer-reviewed publications.
       </p>
     </section>
 
+    <!-- SKILLS -->
     <section>
-      <h2>Skills</h2>
-      <div class="tags">
-        <span class="tag">JavaScript</span>
-        <span class="tag">Python</span>
-        <span class="tag">HTML/CSS</span>
-        <span class="tag">Git</span>
-        <span class="tag">Node.js</span>
+      <h2>Technical Skills</h2>
+
+      <div class="skill-group">
+        <h3>Programming Languages</h3>
+        <div class="tags">
+          <span class="tag">Python</span><span class="tag">C++</span><span class="tag">C#</span>
+          <span class="tag">Java</span><span class="tag">SQL</span><span class="tag">MATLAB</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Machine Learning &amp; Deep Learning</h3>
+        <div class="tags">
+          <span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">Keras</span>
+          <span class="tag">scikit-learn</span><span class="tag">Hugging Face</span><span class="tag">BERT</span>
+          <span class="tag">GNNs</span><span class="tag">Multimodal DL</span><span class="tag">Anomaly Detection</span>
+          <span class="tag">Predictive Modeling</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Generative AI, NLP &amp; Speech</h3>
+        <div class="tags">
+          <span class="tag">LLMs</span><span class="tag">NLP</span><span class="tag">TTS</span>
+          <span class="tag">STT</span><span class="tag">NLTK</span><span class="tag">Prompt Engineering</span>
+          <span class="tag">Text Mining</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Computer Vision &amp; Simulation</h3>
+        <div class="tags">
+          <span class="tag">OpenCV</span><span class="tag">scikit-image</span><span class="tag">Image Processing</span>
+          <span class="tag">Eye-Tracking</span><span class="tag">Unity 3D</span><span class="tag">Virtual Reality</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Data, MLOps &amp; Deployment</h3>
+        <div class="tags">
+          <span class="tag">Docker</span><span class="tag">MongoDB</span><span class="tag">NetworkX</span>
+          <span class="tag">JSON</span><span class="tag">Real-Time Pipelines</span><span class="tag">Model Validation</span>
+        </div>
       </div>
     </section>
 
+    <!-- EXPERIENCE -->
     <section>
-      <h2>Projects</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Project One</h3>
-          <p>A short description of what this project does.</p>
-          <a href="https://github.com/kamal786-khp?tab=repositories">View →</a>
+      <h2>Work Experience</h2>
+
+      <div class="entry">
+        <h3>AI Research Fellow</h3>
+        <span class="org">Polytechnic Institute of Tomar · Tomar, Portugal</span>
+        <span class="period">October 2025 – Present · AI-Powered Intelligent Coach for Racing Simulators</span>
+        <ul>
+          <li>Lead end-to-end research, architecture design, and development of a real-time AI coaching system analyzing high-frequency telemetry in the Assetto Corsa environment.</li>
+          <li>Architected a three-phase modular pipeline integrating preprocessing, comparative lap ML analysis, and anomaly detection.</li>
+          <li>Engineered real-time telemetry streaming, predictive driver-behavior modeling, and context-aware inference.</li>
+          <li>Integrated TTS synthesis and audio prioritization for natural, non-intrusive verbal feedback.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>AI Research Fellow</h3>
+        <span class="org">INESC-ID · Lisbon, Portugal</span>
+        <span class="period">February 2024 – May 2025 · XAVIER (Multimodal Medical Imaging) &amp; VR-Based Human Anatomy Studio</span>
+        <ul>
+          <li>Designed and trained multimodal DL architectures combining chest X-rays, radiologist annotations, and eye-tracking gaze data.</li>
+          <li>Integrated VR with clinical chest X-ray databases and published a benchmark multimodal lung disease dataset.</li>
+          <li>Developed conversational AI in VR using LLMs, STT, and TTS for voice-driven anatomical explanations.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>AI Research Fellow</h3>
+        <span class="org">Polytechnic Institute of Tomar · Tomar, Portugal</span>
+        <span class="period">March 2022 – June 2023 · BREUCA — VR Autonomous Racing Cars</span>
+        <ul>
+          <li>Developed GNN and Deep Learning models for trajectory planning, multi-agent interaction, and lap-time estimation.</li>
+          <li>Deployed and benchmarked trajectory prediction models against state-of-the-art autonomous driving baselines.</li>
+          <li>Co-authored a Q1 peer-reviewed survey on modular and end-to-end deep learning for autonomous driving (<em>Smart Cities</em>, 2025).</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>Visiting Lecturer — Machine Learning &amp; Computer Vision</h3>
+        <span class="org">University of Baltistan · Skardu, Pakistan</span>
+        <span class="period">March 2020 – October 2021</span>
+        <ul>
+          <li>Taught undergraduate ML and Computer Vision courses; designed practical Python labs.</li>
+          <li>Mentored capstone projects: facial paralysis detection, text-to-image synthesis, image encryption/decryption.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>AI &amp; Computer Vision Developer</h3>
+        <span class="org">ICEPT, Iqra University · Islamabad, Pakistan</span>
+        <span class="period">March 2015 – August 2019</span>
+        <ul>
+          <li>Designed and deployed CV, image processing, ML, and NLP algorithms using C/C++ and Java.</li>
+          <li>Delivered applied R&amp;D in dental cavity detection, real-time color tracking, video cryptography, and text mining.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section>
+      <h2>Education</h2>
+
+      <div class="entry">
+        <h3>PhD in Informatics <span class="badge">In Progress</span></h3>
+        <span class="org">University of Minho · Braga, Portugal</span>
+        <span class="period">February 2022 – Present</span>
+      </div>
+
+      <div class="entry">
+        <h3>MPhil in Computer Science <span class="badge">15/20</span></h3>
+        <span class="org">Quaid-i-Azam University · Islamabad, Pakistan</span>
+        <span class="period">September 2017 – July 2020</span>
+        <ul>
+          <li>Thesis: <em>Abusive Tweet Detection using Supervised Learning with Contextual Features</em> (Q1 Journal Publication)</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <h3>BS in Computer Science <span class="badge">GPA 2.95/4.0</span></h3>
+        <span class="org">Iqra University · Islamabad, Pakistan</span>
+        <span class="period">November 2012 – September 2016</span>
+        <ul>
+          <li>Thesis: <em>Tooth Cavity Detection using Image Processing Techniques</em></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PUBLICATIONS -->
+    <section>
+      <h2>Selected Publications</h2>
+
+      <div class="pub">
+        <h3>Hussain, K., Moreira, C., Pereira, J., Jardim, S., &amp; Jorge, J. (2025). A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios. <span class="badge">Q1</span></h3>
+        <p class="venue"><em>Smart Cities (MDPI)</em>, 8(3), 79 — Perception, Planning, Control, End-to-End DL, Simulation Benchmarks.</p>
+      </div>
+
+      <div class="pub">
+        <h3>Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A., Arafat, S., Daud, A., &amp; Mushtaq, M. (2024). Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter. <span class="badge">Q1</span></h3>
+        <p class="venue"><em>Heliyon (Elsevier)</em>, 10(8), e29593 — NLP, Feature Engineering, Supervised Classification, Ensemble Methods.</p>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS & LANGUAGES -->
+    <section>
+      <h2>Certifications &amp; Languages</h2>
+
+      <div class="skill-group">
+        <h3>Certifications</h3>
+        <div class="tags">
+          <span class="tag">Fine-Tune BERT with TensorFlow (Coursera)</span>
+          <span class="tag">Learning XAI: Explainable AI</span>
+          <span class="tag">AI Foundations: Thinking Machines</span>
         </div>
-        <div class="card">
-          <h3>Project Two</h3>
-          <p>A short description of what this project does.</p>
-          <a href="https://github.com/kamal786-khp?tab=repositories">View →</a>
+      </div>
+
+      <div class="skill-group">
+        <h3>Languages</h3>
+        <div class="tags">
+          <span class="tag">English (C1/C2 — Proficient)</span>
+          <span class="tag">Urdu (Native)</span>
         </div>
-        <div class="card">
-          <h3>Project Three</h3>
-          <p>A short description of what this project does.</p>
-          <a href="https://github.com/kamal786-khp?tab=repositories">View →</a>
+      </div>
+
+      <div class="skill-group">
+        <h3>Work Authorization</h3>
+        <div class="tags">
+          <span class="tag">Portuguese Work Permit</span>
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>Connect</h2>
-      <div class="links">
-        <a href="https://github.com/kamal786-khp">GitHub</a>
-        <a href="https://github.com/kamal786-khp?tab=repositories">Repositories</a>
-      </div>
-    </section>
-
-    <footer>© 2025 Kamal · Built with GitHub Pages</footer>
+    <footer>
+      © 2025 Kamal Hussain · Built with GitHub Pages · Braga, Portugal
+    </footer>
   </div>
+
+  <script>
+    // Theme toggle with persistence
+    const toggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('theme');
+    if (saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+      toggle.textContent = saved === 'light' ? '☀️' : '🌙';
+    }
+    toggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      toggle.textContent = next === 'light' ? '☀️' : '🌙';
+      localStorage.setItem('theme', next);
+    });
+  </script>
 </body>
 </html>
