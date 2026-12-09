@@ -33,6 +33,9 @@
       --paper:    #ffffff;
       --paper-2:  #f8fafc;
       --paper-3:  #f1f4f9;
+      --amber-600:#b45309;
+      --amber-100:#fef3c7;
+      --amber-50: #fffbeb;
       --radius-sm: 8px;
       --radius:    12px;
       --radius-lg: 18px;
@@ -927,6 +930,68 @@
     /* ============================================================
        PUBLICATIONS
        ============================================================ */
+    .pub-group {
+      margin-bottom: 48px;
+    }
+
+    .pub-group:last-child { margin-bottom: 0; }
+
+    .pub-group-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pub-group-head h3 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-900);
+      margin: 0;
+    }
+
+    .pub-group-head .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 8px;
+      background: var(--paper-3);
+      color: var(--ink-500);
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .pub-group-head .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 4px 10px;
+      background: var(--amber-50);
+      color: var(--amber-600);
+      border: 1px solid var(--amber-100);
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+    }
+
+    .pub-group-head .status-tag::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber-600);
+      box-shadow: 0 0 0 2px rgba(180,83,9,.15);
+    }
+
     .pub-list {
       display: grid;
       gap: 14px;
@@ -934,7 +999,7 @@
 
     .pub-card {
       display: grid;
-      grid-template-columns: 140px 1fr auto;
+      grid-template-columns: 150px 1fr auto;
       gap: 28px;
       align-items: start;
       padding: 24px 28px;
@@ -949,6 +1014,16 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .pub-card.is-review {
+      background: linear-gradient(180deg, var(--amber-50) 0%, var(--paper) 120px);
+      border-color: #f0e2b8;
+    }
+
+    .pub-card.is-review:hover {
+      border-color: #e7d291;
+      box-shadow: 0 4px 12px rgba(180,83,9,.08), 0 12px 28px -12px rgba(180,83,9,.12);
+    }
+
     .pub-meta {
       display: flex;
       flex-direction: column;
@@ -961,6 +1036,11 @@
       letter-spacing: .3px;
       color: var(--blue-600);
       text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .pub-card.is-review .pub-journal {
+      color: var(--amber-600);
     }
 
     .pub-year {
@@ -984,6 +1064,28 @@
       line-height: 1.55;
     }
 
+    .pub-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--amber-600);
+      padding: 3px 10px;
+      background: rgba(180,83,9,.08);
+      border-radius: 5px;
+      letter-spacing: .2px;
+    }
+
+    .pub-status .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber-600);
+      box-shadow: 0 0 0 3px rgba(180,83,9,.18);
+    }
+
     .pub-link {
       align-self: center;
       font-size: 12.5px;
@@ -1000,6 +1102,24 @@
       background: var(--blue-600);
       color: #fff;
       border-color: var(--blue-600);
+    }
+
+    .pub-link.is-disabled {
+      color: var(--ink-400);
+      border-color: var(--line);
+      background: var(--paper-3);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .pub-link.is-amber {
+      color: var(--amber-600);
+    }
+
+    .pub-link.is-amber:hover {
+      background: var(--amber-600);
+      color: #fff;
+      border-color: var(--amber-600);
     }
 
     /* ============================================================
@@ -1411,6 +1531,14 @@
         justify-self: start;
       }
 
+      .pub-group-head {
+        flex-wrap: wrap;
+      }
+
+      .pub-group-head .status-tag {
+        margin-left: 0;
+      }
+
       .extras-grid { grid-template-columns: 1fr; }
     }
 
@@ -1565,8 +1693,8 @@
         <span>Research projects</span>
       </div>
       <div class="hero-stat">
-        <strong>2</strong>
-        <span>Peer-reviewed papers</span>
+        <strong>4</strong>
+        <span>Manuscripts (2 published, 2 under review)</span>
       </div>
       <div class="hero-stat">
         <strong>PhD</strong>
@@ -1925,37 +2053,85 @@
   <div class="container">
     <div class="section-head">
       <span class="eyebrow">Scientific contributions</span>
-      <h2>Selected publications</h2>
-      <p>Peer-reviewed research contributions in artificial intelligence and machine learning.</p>
+      <h2>Publications</h2>
+      <p>Peer-reviewed articles and manuscripts currently under peer review in AI and intelligent transportation systems.</p>
     </div>
 
-    <div class="pub-list">
+    <!-- ===== Published ===== -->
+    <div class="pub-group">
+      <div class="pub-group-head">
+        <h3>Peer-Reviewed Publications</h3>
+        <span class="count">2</span>
+      </div>
 
-      <article class="pub-card">
-        <div class="pub-meta">
-          <span class="pub-journal">Smart Cities · MDPI</span>
-          <span class="pub-year">2025</span>
-        </div>
-        <div>
-          <h3>A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios</h3>
-          <div class="authors">Hussain, K., Moreira, C., Pereira, J., Jardim, S., &amp; Jorge, J. — <em>Smart Cities</em>, 8(3), 79.</div>
-        </div>
-        <a class="pub-link" href="https://doi.org/10.3390/smartcities8030079" target="_blank" rel="noopener">Read →</a>
-      </article>
+      <div class="pub-list">
 
-      <article class="pub-card">
-        <div class="pub-meta">
-          <span class="pub-journal">Heliyon · Elsevier</span>
-          <span class="pub-year">2024</span>
-        </div>
-        <div>
-          <h3>Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter</h3>
-          <div class="authors">Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A., Arafat, S., Daud, A., &amp; Mushtaq, M. — <em>Heliyon</em>, 10(8), e29593.</div>
-        </div>
-        <a class="pub-link" href="https://doi.org/10.1016/j.heliyon.2024.e29593" target="_blank" rel="noopener">Read →</a>
-      </article>
+        <article class="pub-card">
+          <div class="pub-meta">
+            <span class="pub-journal">Smart Cities · MDPI</span>
+            <span class="pub-year">2025</span>
+          </div>
+          <div>
+            <h3>A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios</h3>
+            <div class="authors">Hussain, K., Moreira, C., Pereira, J., Jardim, S., &amp; Jorge, J. — <em>Smart Cities</em>, 8(3), 79.</div>
+          </div>
+          <a class="pub-link" href="https://doi.org/10.3390/smartcities8030079" target="_blank" rel="noopener">Read →</a>
+        </article>
 
+        <article class="pub-card">
+          <div class="pub-meta">
+            <span class="pub-journal">Heliyon · Elsevier</span>
+            <span class="pub-year">2024</span>
+          </div>
+          <div>
+            <h3>Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter</h3>
+            <div class="authors">Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A., Arafat, S., Daud, A., &amp; Mushtaq, M. — <em>Heliyon</em>, 10(8), e29593.</div>
+          </div>
+          <a class="pub-link" href="https://doi.org/10.1016/j.heliyon.2024.e29593" target="_blank" rel="noopener">Read →</a>
+        </article>
+
+      </div>
     </div>
+
+    <!-- ===== Under Review ===== -->
+    <div class="pub-group">
+      <div class="pub-group-head">
+        <h3>Manuscripts Under Review &amp; Revision</h3>
+        <span class="count">2</span>
+        <span class="status-tag">In progress</span>
+      </div>
+
+      <div class="pub-list">
+
+        <article class="pub-card is-review">
+          <div class="pub-meta">
+            <span class="pub-journal">IEEE T-ITS</span>
+            <span class="pub-year">Under revision</span>
+          </div>
+          <div>
+            <h3>TrackSYNs: Generative Variational Autoencoder for Realistic and Diverse Racing Track Synthesis</h3>
+            <div class="authors">Hussain, K., et al. — <em>IEEE Transactions on Intelligent Transportation Systems</em>.</div>
+            <span class="pub-status"><span class="pulse"></span>Revised manuscript submitted · Under review</span>
+          </div>
+          <span class="pub-link is-disabled is-amber" aria-label="Manuscript under revision">In revision</span>
+        </article>
+
+        <article class="pub-card is-review">
+          <div class="pub-meta">
+            <span class="pub-journal">IEEE OJITS</span>
+            <span class="pub-year">Under review</span>
+          </div>
+          <div>
+            <h3>Waypoint-Normalized Graph Neural Network for Time-Optimal Trajectory Generation in High-Speed Autonomous Racing</h3>
+            <div class="authors">Hussain, K., et al. — <em>IEEE Open Journal of Intelligent Transportation Systems</em>.</div>
+            <span class="pub-status"><span class="pulse"></span>Manuscript submitted · Under review</span>
+          </div>
+          <span class="pub-link is-disabled is-amber" aria-label="Manuscript under review">In review</span>
+        </article>
+
+      </div>
+    </div>
+
   </div>
 </section>
 
