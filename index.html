@@ -6,87 +6,100 @@
   <title>Kamal Hussain | AI Researcher & Machine Learning Engineer</title>
   <meta name="description" content="Kamal Hussain is an AI researcher and machine learning engineer specialising in computer vision, deep learning, graph neural networks and autonomous racing.">
   <meta name="author" content="Kamal Hussain">
-  <meta name="theme-color" content="#101b32">
+  <meta name="theme-color" content="#0f1a2e">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
   <style>
+    /* ============================================================
+       DESIGN TOKENS
+       ============================================================ */
     :root {
-      --navy: #101b32;
-      --navy-light: #192945;
-      --blue: #3478f6;
-      --blue-light: #eaf1ff;
-      --text: #263248;
-      --muted: #68758a;
-      --white: #ffffff;
-      --background: #f7f9fc;
-      --border: #e5eaf2;
-      --radius: 18px;
-      --shadow: 0 12px 35px rgba(20, 38, 70, .07);
-      --shadow-strong: 0 20px 40px -12px rgba(20, 38, 70, .2);
-      --transition: 0.25s cubic-bezier(0.2, 0, 0, 1);
+      --navy-900: #0a1428;
+      --navy-800: #0f1a2e;
+      --navy-700: #16233d;
+      --navy-600: #1d2f4f;
+      --blue-600: #2563eb;
+      --blue-500: #3478f6;
+      --blue-100: #e8efff;
+      --blue-50:  #f2f6ff;
+      --ink-900:  #131a26;
+      --ink-700:  #2d3748;
+      --ink-500:  #5a6779;
+      --ink-400:  #7a8699;
+      --ink-300:  #a4aebd;
+      --line:     #e4e8ef;
+      --line-soft:#eef1f6;
+      --paper:    #ffffff;
+      --paper-2:  #f8fafc;
+      --paper-3:  #f1f4f9;
+      --radius-sm: 8px;
+      --radius:    12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15,26,46,.04), 0 2px 6px rgba(15,26,46,.05);
+      --shadow:    0 4px 12px rgba(15,26,46,.06), 0 12px 28px -12px rgba(15,26,46,.12);
+      --shadow-lg: 0 12px 32px -8px rgba(15,26,46,.18), 0 24px 56px -20px rgba(15,26,46,.2);
+      --ease: cubic-bezier(.22,.61,.36,1);
+      --dur: .3s;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 85px;
+      scroll-padding-top: 90px;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
-      font-family: "DM Sans", sans-serif;
-      color: var(--text);
-      background: var(--white);
-      line-height: 1.75;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink-700);
+      background: var(--paper);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
     }
 
     h1, h2, h3, h4 {
       font-family: "Manrope", sans-serif;
-      line-height: 1.3;
-      letter-spacing: -.5px;
+      color: var(--ink-900);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      font-weight: 700;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    p { color: var(--ink-500); }
 
-    img {
-      display: block;
-      max-width: 100%;
-    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    ul { list-style: none; }
 
     .container {
-      width: min(1120px, 90%);
-      margin: auto;
+      width: min(1160px, 92%);
+      margin-inline: auto;
     }
 
-    /* Navigation */
-
-    header {
+    /* ============================================================
+       TOP BAR / NAVIGATION
+       ============================================================ */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 1000;
-      background: rgba(255,255,255,.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
     }
 
-    .navbar {
-      min-height: 76px;
+    .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 25px;
+      gap: 32px;
+      min-height: 72px;
     }
 
     .brand {
@@ -97,1729 +110,2042 @@
     }
 
     .brand-mark {
-      width: 46px;
-      height: 46px;
+      width: 42px;
+      height: 42px;
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, var(--blue), #1d5cd6);
-      color: white;
-      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy-700), var(--navy-900));
+      color: #fff;
+      border-radius: 10px;
       font-family: "Manrope", sans-serif;
       font-weight: 800;
-      font-size: 20px;
-      letter-spacing: -1px;
-      box-shadow: 0 6px 16px rgba(52,120,246,.3);
+      font-size: 17px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 10px -2px rgba(15,26,46,.25);
     }
 
     .brand-name {
       font-family: "Manrope", sans-serif;
-      font-weight: 800;
-      font-size: 17px;
-      color: var(--navy);
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--ink-900);
+      line-height: 1.2;
     }
 
     .brand-role {
       display: block;
-      color: var(--muted);
-      font-size: 11px;
+      font-size: 11.5px;
+      color: var(--ink-400);
       font-weight: 500;
-      letter-spacing: .3px;
+      letter-spacing: .2px;
     }
 
-    .nav-links {
+    .nav-menu {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 4px;
       list-style: none;
     }
 
-    .nav-links a {
-      color: #536078;
-      font-size: 13px;
+    .nav-menu a {
+      display: inline-block;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-500);
+      border-radius: 6px;
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+    }
+
+    .nav-menu a:hover {
+      color: var(--ink-900);
+      background: var(--paper-3);
+    }
+
+    .nav-menu .nav-cta a {
+      background: var(--navy-800);
+      color: #fff;
       font-weight: 600;
-      transition: var(--transition);
+      padding: 9px 16px;
+      margin-left: 6px;
     }
 
-    .nav-links a:hover {
-      color: var(--blue);
+    .nav-menu .nav-cta a:hover {
+      background: var(--blue-600);
+      color: #fff;
     }
 
-    .nav-contact {
-      background: var(--navy);
-      color: white !important;
-      padding: 10px 17px;
-      border-radius: 9px;
-      transition: var(--transition);
-    }
-
-    .nav-contact:hover {
-      background: var(--blue) !important;
-      transform: translateY(-1px);
-    }
-
-    .menu-toggle {
+    .nav-toggle {
       display: none;
-      border: 0;
-      background: none;
-      font-size: 27px;
-      color: var(--navy);
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
       cursor: pointer;
-    }
-
-    /* Hero */
-
-    .hero {
-      background:
-        radial-gradient(circle at 85% 15%, rgba(52,120,246,.18), transparent 30%),
-        radial-gradient(circle at 20% 80%, rgba(52,120,246,.1), transparent 40%),
-        linear-gradient(125deg, #101b32, #192e50);
-      color: white;
-      padding: 105px 0 110px;
-      overflow: hidden;
       position: relative;
     }
 
-    .hero::after {
+    .nav-toggle span {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 1.6px;
+      background: var(--ink-900);
+      border-radius: 2px;
+      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+
+    .nav-toggle span:nth-child(1) { top: 14px; }
+    .nav-toggle span:nth-child(2) { top: 19px; }
+    .nav-toggle span:nth-child(3) { top: 24px; }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+      top: 19px;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+      top: 19px;
+      transform: translateX(-50%) rotate(-45deg);
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 0%, rgba(37,99,235,.18), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 10% 100%, rgba(37,99,235,.10), transparent 60%),
+        linear-gradient(160deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: #fff;
+      padding: 96px 0 112px;
+      overflow: hidden;
+    }
+
+    .hero::before {
       content: "";
       position: absolute;
-      bottom: -2px;
-      left: 0;
-      right: 0;
-      height: 80px;
-      background: linear-gradient(to top, var(--white), transparent);
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 80%);
       pointer-events: none;
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.5fr .7fr;
-      align-items: center;
-      gap: 65px;
+    .hero .container {
       position: relative;
       z-index: 1;
     }
 
-    .eyebrow {
-      display: inline-flex;
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, .9fr);
       align-items: center;
-      gap: 9px;
-      color: #a9c8ff;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-size: 11px;
-      font-weight: 800;
-      margin-bottom: 22px;
+      gap: 64px;
     }
 
-    .eyebrow::before {
-      content: "";
-      height: 2px;
-      width: 26px;
-      background: #64a0ff;
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 12px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 99px;
+      color: #c9dbff;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .hero-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74,222,128,.25);
     }
 
     .hero h1 {
-      font-size: clamp(38px, 5.3vw, 65px);
+      color: #fff;
+      font-size: clamp(34px, 4.6vw, 56px);
       font-weight: 800;
-      line-height: 1.13;
-      max-width: 760px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
       margin-bottom: 24px;
+      max-width: 660px;
     }
 
-    .hero h1 span {
-      color: #72a8ff;
+    .hero h1 .accent {
+      background: linear-gradient(120deg, #93b8ff, #d3e2ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .hero-description {
-      max-width: 680px;
-      color: #c1ccdc;
-      font-size: 17px;
-      line-height: 1.85;
-      margin-bottom: 32px;
+    .hero-lede {
+      color: #b8c5da;
+      font-size: 16.5px;
+      line-height: 1.75;
+      max-width: 580px;
+      margin-bottom: 36px;
     }
 
-    .hero-buttons {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 13px;
+      gap: 12px;
     }
 
     .btn {
       display: inline-flex;
-      justify-content: center;
       align-items: center;
-      padding: 13px 22px;
-      border-radius: 9px;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 8px;
       font-size: 14px;
-      font-weight: 700;
-      transition: var(--transition);
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      transition: all var(--dur) var(--ease);
+      border: 1px solid transparent;
+      cursor: pointer;
     }
 
     .btn-primary {
-      background: var(--blue);
-      color: white;
-      box-shadow: 0 8px 20px -6px rgba(52,120,246,.5);
+      background: var(--blue-600);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(37,99,235,.5);
     }
-
     .btn-primary:hover {
-      background: #2464d9;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px -8px rgba(52,120,246,.6);
+      background: #1d4fd6;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -6px rgba(37,99,235,.6);
     }
 
-    .btn-outline {
-      border: 1px solid #71819b;
-      color: white;
+    .btn-ghost {
+      background: rgba(255,255,255,.04);
+      color: #fff;
+      border-color: rgba(255,255,255,.18);
     }
-
-    .btn-outline:hover {
+    .btn-ghost:hover {
       background: rgba(255,255,255,.1);
-      border-color: #a9c8ff;
+      border-color: rgba(255,255,255,.28);
     }
 
-    .profile-wrap {
-      display: flex;
-      justify-content: center;
+    .btn .arrow {
+      display: inline-block;
+      transition: transform var(--dur) var(--ease);
+    }
+    .btn:hover .arrow { transform: translate(2px, -2px); }
+
+    /* Portrait */
+    .portrait {
+      position: relative;
+      justify-self: center;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 4 / 5;
+      border-radius: 20px;
+      padding: 10px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      backdrop-filter: blur(6px);
+      transform: rotate(1.5deg);
+      transition: transform .5s var(--ease);
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
     }
 
-    .profile-frame {
-      width: 270px;
-      height: 310px;
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 25px;
-      padding: 12px;
-      background: rgba(255,255,255,.07);
-      transform: rotate(2deg);
-      transition: var(--transition);
-      box-shadow: 0 30px 40px -20px rgba(0,0,0,.4);
+    .portrait:hover {
+      transform: rotate(0) translateY(-4px);
     }
 
-    .profile-frame:hover {
-      transform: rotate(0deg) scale(1.02);
-    }
-
-    .profile-frame img {
+    .portrait img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 17px;
-      background: #263b5d;
+      border-radius: 12px;
     }
 
-    /* General sections */
-
-    section {
-      padding: 88px 0;
+    .portrait-badge {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: var(--ink-900);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .section-heading {
-      margin-bottom: 42px;
-      max-width: 720px;
+    .portrait-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,.22);
     }
 
-    .section-label {
-      color: var(--blue);
-      font-size: 12px;
-      text-transform: uppercase;
-      font-weight: 800;
-      letter-spacing: 2px;
-      display: block;
-      margin-bottom: 10px;
-    }
-
-    .section-heading h2 {
-      font-size: clamp(28px, 4vw, 39px);
-      color: var(--navy);
-      margin-bottom: 13px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-size: 16px;
-    }
-
-    .soft-section {
-      background: var(--background);
-    }
-
-    /* About */
-
-    .about-grid {
+    /* Hero stats strip */
+    .hero-stats {
       display: grid;
-      grid-template-columns: 1.35fr .85fr;
-      gap: 50px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 72px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stat {
+      padding: 0 24px;
+      border-left: 1px solid rgba(255,255,255,.1);
+    }
+    .hero-stat:first-child { border-left: 0; padding-left: 0; }
+
+    .hero-stat strong {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .hero-stat span {
+      font-size: 12.5px;
+      color: #9fb0c7;
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       SECTION BASE
+       ============================================================ */
+    .section {
+      padding: 96px 0;
+      position: relative;
+    }
+
+    .section.alt {
+      background: var(--paper-2);
+      border-top: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 56px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--blue-600);
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .section-head p {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink-500);
+    }
+
+    /* ============================================================
+       ABOUT
+       ============================================================ */
+    .about-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 64px;
       align-items: start;
     }
 
-    .about-text p {
-      color: #59677d;
-      margin-bottom: 18px;
+    .about-body {
+      font-family: "Source Serif 4", Georgia, serif;
+      font-size: 17px;
+      line-height: 1.75;
+      color: var(--ink-700);
     }
 
-    .about-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-      transition: var(--transition);
-    }
-
-    .about-card:hover {
-      box-shadow: var(--shadow-strong);
-    }
-
-    .about-card h3 {
-      font-size: 18px;
+    .about-body p {
+      color: var(--ink-700);
       margin-bottom: 20px;
-      color: var(--navy);
     }
 
-    .detail-row {
-      display: flex;
+    .about-body p:first-letter {
+      font-size: 1.05em;
+    }
+
+    .about-body p:last-child { margin-bottom: 0; }
+
+    .profile-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 100px;
+    }
+
+    .profile-card h3 {
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--ink-400);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .profile-card dl {
+      display: grid;
+      gap: 0;
+    }
+
+    .profile-card .row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
       gap: 12px;
       padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line-soft);
       font-size: 14px;
     }
 
-    .detail-row:last-child {
-      border: 0;
+    .profile-card .row:last-child { border-bottom: 0; }
+
+    .profile-card dt {
+      color: var(--ink-400);
+      font-weight: 500;
+      font-size: 13px;
     }
 
-    .detail-row strong {
-      min-width: 100px;
-      color: var(--navy);
+    .profile-card dd {
+      color: var(--ink-900);
+      font-weight: 500;
     }
 
-    .detail-row span {
-      color: var(--muted);
-    }
-
-    /* Skills */
-
-    .skills-grid {
+    /* ============================================================
+       EXPERTISE
+       ============================================================ */
+    .expertise-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
     }
 
-    .skill-card {
-      background: white;
-      padding: 26px;
-      border: 1px solid var(--border);
+    .expertise-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      transition: var(--transition);
+      padding: 28px;
+      transition: all var(--dur) var(--ease);
       position: relative;
-      overflow: hidden;
     }
 
-    .skill-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--blue), #64a0ff);
-      opacity: 0;
-      transition: var(--transition);
+    .expertise-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #c9d6ee;
     }
 
-    .skill-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-strong);
-      border-color: #b7ceff;
-    }
-
-    .skill-card:hover::before {
-      opacity: 1;
-    }
-
-    .skill-icon {
-      width: 43px;
-      height: 43px;
+    .expertise-icon {
+      width: 44px;
+      height: 44px;
       display: grid;
       place-items: center;
-      background: var(--blue-light);
-      color: var(--blue);
-      border-radius: 12px;
+      border-radius: 10px;
+      background: var(--blue-50);
+      color: var(--blue-600);
+      margin-bottom: 18px;
       font-size: 20px;
-      margin-bottom: 17px;
-    }
-
-    .skill-card h3 {
-      font-size: 17px;
-      color: var(--navy);
-      margin-bottom: 12px;
-    }
-
-    .skill-card p {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.8;
-    }
-
-    /* Experience */
-
-    .timeline {
-      max-width: 900px;
-      margin-left: 8px;
-      border-left: 2px solid #dce6f7;
-      padding-left: 31px;
-    }
-
-    .experience-item {
-      position: relative;
-      margin-bottom: 37px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 27px 30px;
-      box-shadow: 0 5px 20px rgba(20,38,70,.035);
-      transition: var(--transition);
-    }
-
-    .experience-item:hover {
-      box-shadow: var(--shadow-strong);
-      border-color: #d0ddef;
-    }
-
-    .experience-item::before {
-      content: "";
-      position: absolute;
-      left: -40px;
-      top: 30px;
-      width: 14px;
-      height: 14px;
-      border: 4px solid white;
-      background: var(--blue);
-      border-radius: 50%;
-      box-shadow: 0 0 0 2px var(--blue);
-      transition: var(--transition);
-    }
-
-    .experience-item:hover::before {
-      background: var(--navy);
-      box-shadow: 0 0 0 2px var(--navy);
-    }
-
-    .experience-item h3 {
-      color: var(--navy);
-      font-size: 19px;
-      margin-bottom: 5px;
-    }
-
-    .company {
-      color: var(--blue);
-      font-size: 14px;
       font-weight: 700;
     }
 
-    .period {
-      color: #8994a6;
+    .expertise-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-900);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .expertise-card p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-500);
+    }
+
+    /* ============================================================
+       EXPERIENCE (TIMELINE)
+       ============================================================ */
+    .timeline {
+      max-width: 860px;
+      position: relative;
+      padding-left: 32px;
+      border-left: 1.5px solid var(--line);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    .timeline-item:last-child { padding-bottom: 0; }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -40px;
+      top: 8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 2.5px solid var(--blue-600);
+      box-shadow: 0 0 0 4px var(--paper);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .timeline-period {
       font-size: 12px;
       font-weight: 600;
-      margin: 7px 0 15px;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: -0.1px;
     }
 
-    .experience-item p {
-      color: #59677d;
-      font-size: 14px;
+    .timeline-org {
+      font-size: 13px;
+      color: var(--ink-400);
+      font-weight: 500;
+    }
+
+    .timeline-item h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-900);
       margin-bottom: 10px;
+      letter-spacing: -0.015em;
     }
 
-    .experience-item ul {
-      padding-left: 19px;
-      color: #59677d;
-      font-size: 14px;
+    .timeline-project {
+      display: inline-block;
+      font-size: 13.5px;
+      color: var(--ink-700);
+      font-weight: 600;
+      margin-bottom: 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--line);
     }
 
-    .experience-item li {
-      padding: 3px 0;
-    }
-
-    /* Research */
-
-    .research-card {
-      background: linear-gradient(125deg, #101b32, #1d3760);
-      border-radius: 22px;
-      padding: 42px;
-      color: white;
+    .timeline-list {
+      list-style: none;
+      padding: 0;
       display: grid;
-      grid-template-columns: 1.3fr .7fr;
-      gap: 35px;
+      gap: 6px;
+    }
+
+    .timeline-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-500);
+    }
+
+    .timeline-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-300);
+    }
+
+    /* ============================================================
+       RESEARCH CARD
+       ============================================================ */
+    .research-card {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-600));
+      border-radius: var(--radius-lg);
+      padding: 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+      gap: 48px;
       align-items: center;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 20px 40px -15px rgba(16,27,50,.4);
+      color: #fff;
+      box-shadow: var(--shadow-lg);
     }
 
     .research-card::after {
       content: "";
       position: absolute;
-      top: -50%;
-      right: -20%;
-      width: 400px;
-      height: 400px;
-      background: radial-gradient(circle, rgba(52,120,246,.25), transparent 70%);
+      top: -30%;
+      right: -10%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(52,120,246,.35), transparent 70%);
       pointer-events: none;
     }
 
-    .research-card .section-label {
-      color: #8eb7ff;
+    .research-card .eyebrow {
+      color: #93b8ff;
     }
 
     .research-card h3 {
-      font-size: 27px;
+      color: #fff;
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
       margin-bottom: 16px;
     }
 
     .research-card p {
-      color: #c4cfdf;
+      color: #b8c5da;
       font-size: 15px;
-      margin-bottom: 16px;
+      line-height: 1.75;
+      margin-bottom: 0;
     }
 
-    .research-tags {
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 20px;
+      gap: 8px;
+      margin-top: 24px;
     }
 
-    .research-tags span {
-      background: rgba(255,255,255,.1);
-      border: 1px solid rgba(255,255,255,.15);
-      color: #e1ebff;
-      border-radius: 30px;
-      padding: 7px 12px;
-      font-size: 11px;
+    .chip {
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      transition: var(--transition);
+      letter-spacing: .2px;
+      color: #d3e2ff;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 99px;
+      transition: all var(--dur) var(--ease);
     }
 
-    .research-tags span:hover {
-      background: rgba(52,120,246,.3);
-      border-color: rgba(52,120,246,.5);
+    .chip:hover {
+      background: rgba(52,120,246,.25);
+      border-color: rgba(52,120,246,.4);
+      color: #fff;
     }
 
     .research-visual {
-      min-height: 200px;
       display: grid;
       place-items: center;
       text-align: center;
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 18px;
-      background: rgba(255,255,255,.06);
-      padding: 20px;
-      backdrop-filter: blur(6px);
+      aspect-ratio: 1 / 1;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: var(--radius);
+      padding: 28px;
       position: relative;
       z-index: 1;
+      backdrop-filter: blur(8px);
     }
 
     .research-visual strong {
       display: block;
-      font-size: 32px;
-      color: #8eb7ff;
-      margin-bottom: 5px;
+      font-family: "Manrope", sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1;
     }
 
-    .research-visual span {
-      color: #c4cfdf;
-      font-size: 13px;
+    .research-visual small {
+      display: block;
+      color: #93b8ff;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .3px;
+      line-height: 1.5;
+      max-width: 180px;
+      margin: 0 auto;
     }
 
-    /* Projects */
-
+    /* ============================================================
+       PROJECTS
+       ============================================================ */
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 22px;
     }
 
     .project-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: var(--transition);
       display: flex;
       flex-direction: column;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all var(--dur) var(--ease);
+      height: 100%;
     }
 
     .project-card:hover {
       transform: translateY(-4px);
-      box-shadow: var(--shadow-strong);
-      border-color: #b7ceff;
+      box-shadow: var(--shadow);
+      border-color: #c9d6ee;
     }
 
-    .project-visual {
-      height: 170px;
-      background: linear-gradient(135deg, #192945, #2b4a7c);
+    .project-thumb {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, var(--navy-700), var(--navy-600));
       display: grid;
       place-items: center;
-      color: #8eb7ff;
-      font-family: "Manrope", sans-serif;
-      font-weight: 800;
-      font-size: 30px;
-      letter-spacing: -1px;
       position: relative;
       overflow: hidden;
     }
 
-    .project-visual::after {
+    .project-thumb::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 30% 30%, rgba(52,120,246,.35), transparent 60%);
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
 
-    .project-visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .project-thumb span {
       position: relative;
       z-index: 1;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 1px;
+      color: #93b8ff;
+      text-transform: uppercase;
     }
 
     .project-body {
       padding: 22px 24px 24px;
-      flex: 1;
       display: flex;
       flex-direction: column;
+      flex: 1;
     }
 
     .project-body h3 {
-      color: var(--navy);
-      font-size: 17px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-900);
       margin-bottom: 10px;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
     }
 
     .project-body p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-500);
+      margin-bottom: 16px;
       flex: 1;
     }
 
-    .project-tags {
+    .tag-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: auto;
+      margin-bottom: 14px;
     }
 
-    .project-tags span {
-      background: var(--blue-light);
-      color: var(--blue);
-      border-radius: 20px;
-      padding: 4px 10px;
+    .tag {
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: .3px;
-    }
-
-    .project-link {
-      display: inline-block;
-      margin-top: 14px;
-      color: var(--blue);
-      font-size: 13px;
-      font-weight: 700;
-      transition: var(--transition);
-    }
-
-    .project-link:hover {
-      color: var(--navy);
-      transform: translateX(2px);
-    }
-
-    /* Publications */
-
-    .publication-list {
-      display: grid;
-      gap: 18px;
-    }
-
-    .publication {
-      padding: 26px 29px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      transition: var(--transition);
-      position: relative;
-    }
-
-    .publication::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 20px;
-      bottom: 20px;
-      width: 3px;
-      background: var(--blue);
-      border-radius: 0 3px 3px 0;
-      opacity: 0;
-      transition: var(--transition);
-    }
-
-    .publication:hover {
-      border-color: #b7ceff;
-      box-shadow: var(--shadow-strong);
-      transform: translateX(4px);
-    }
-
-    .publication:hover::before {
-      opacity: 1;
-    }
-
-    .publication .journal {
-      color: var(--blue);
-      font-size: 11px;
+      padding: 4px 9px;
+      background: var(--paper-3);
+      color: var(--ink-700);
+      border-radius: 5px;
       text-transform: uppercase;
-      letter-spacing: 1.3px;
-      font-weight: 800;
-      margin-bottom: 9px;
     }
 
-    .publication h3 {
-      color: var(--navy);
-      font-size: 17px;
-      margin-bottom: 10px;
-    }
-
-    .publication p {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .publication a {
-      display: inline-block;
-      margin-top: 13px;
-      color: var(--blue);
+    .link-inline {
       font-size: 13px;
       font-weight: 700;
-      transition: var(--transition);
+      color: var(--blue-600);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: gap var(--dur) var(--ease);
     }
 
-    .publication a:hover {
-      color: var(--navy);
-      transform: translateX(2px);
+    .link-inline:hover { gap: 8px; }
+
+    /* ============================================================
+       PUBLICATIONS
+       ============================================================ */
+    .pub-list {
+      display: grid;
+      gap: 14px;
     }
 
-    /* Awards */
+    .pub-card {
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      gap: 28px;
+      align-items: start;
+      padding: 24px 28px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: all var(--dur) var(--ease);
+    }
 
+    .pub-card:hover {
+      border-color: #c9d6ee;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pub-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pub-journal {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      color: var(--blue-600);
+      text-transform: uppercase;
+    }
+
+    .pub-year {
+      font-size: 12px;
+      color: var(--ink-400);
+      font-weight: 500;
+    }
+
+    .pub-card h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .pub-card .authors {
+      font-size: 13px;
+      color: var(--ink-500);
+      line-height: 1.55;
+    }
+
+    .pub-link {
+      align-self: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--blue-600);
+      white-space: nowrap;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      transition: all var(--dur) var(--ease);
+    }
+
+    .pub-link:hover {
+      background: var(--blue-600);
+      color: #fff;
+      border-color: var(--blue-600);
+    }
+
+    /* ============================================================
+       AWARDS
+       ============================================================ */
     .awards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
     }
 
     .award-card {
-      background: white;
-      border: 1px solid var(--border);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 24px 26px;
-      transition: var(--transition);
+      padding: 26px 28px;
       position: relative;
-      overflow: hidden;
+      transition: all var(--dur) var(--ease);
     }
 
     .award-card::before {
       content: "★";
       position: absolute;
-      top: 14px;
-      right: 18px;
-      font-size: 22px;
-      color: #ffd66b;
-      opacity: .8;
-      transition: var(--transition);
+      top: 20px;
+      right: 22px;
+      font-size: 15px;
+      color: #f5b400;
+      opacity: .9;
+      line-height: 1;
     }
 
     .award-card:hover {
       transform: translateY(-3px);
-      box-shadow: var(--shadow-strong);
-      border-color: #ffe49a;
+      box-shadow: var(--shadow);
+      border-color: #e7d9a3;
     }
 
-    .award-card:hover::before {
-      transform: scale(1.15) rotate(-8deg);
-      opacity: 1;
-    }
-
-    .award-card .award-year {
-      color: var(--blue);
-      font-size: 11px;
+    .award-year {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: .6px;
+      color: var(--blue-600);
       text-transform: uppercase;
-      letter-spacing: 1.3px;
-      font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .award-card h3 {
-      color: var(--navy);
       font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-900);
       margin-bottom: 8px;
-      padding-right: 28px;
+      padding-right: 24px;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
     }
 
     .award-card p {
-      color: var(--muted);
-      font-size: 13px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-500);
     }
 
-    /* Education */
-
-    .education-grid {
+    /* ============================================================
+       EDUCATION
+       ============================================================ */
+    .edu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
 
-    .education-card {
-      background: white;
-      border: 1px solid var(--border);
+    .edu-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 25px;
-      transition: var(--transition);
+      padding: 28px;
+      transition: all var(--dur) var(--ease);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
-    .education-card:hover {
+    .edu-card:hover {
       transform: translateY(-3px);
-      box-shadow: var(--shadow-strong);
-      border-color: #b7ceff;
+      box-shadow: var(--shadow);
+      border-color: #c9d6ee;
     }
 
-    .education-card h3 {
+    .edu-period {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-600);
+      letter-spacing: .2px;
+      margin-bottom: 10px;
+    }
+
+    .edu-card h3 {
       font-size: 17px;
-      color: var(--navy);
-      margin-bottom: 9px;
-    }
-
-    .education-card p {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .education-card .date {
-      color: var(--blue);
       font-weight: 700;
-      margin-top: 12px;
+      color: var(--ink-900);
+      margin-bottom: 6px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
     }
 
+    .edu-institution {
+      font-size: 13.5px;
+      color: var(--ink-500);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .edu-thesis {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-500);
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
+      margin-top: auto;
+    }
+
+    .edu-thesis strong {
+      color: var(--ink-700);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       EXTRAS
+       ============================================================ */
     .extras-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 22px;
+      gap: 20px;
     }
 
     .extra-card {
-      background: white;
-      border: 1px solid var(--border);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 27px;
-      transition: var(--transition);
-    }
-
-    .extra-card:hover {
-      box-shadow: var(--shadow);
-      border-color: #d0ddef;
+      padding: 28px;
     }
 
     .extra-card h3 {
-      color: var(--navy);
-      margin-bottom: 14px;
-      font-size: 18px;
-    }
-
-    .extra-card p {
-      color: var(--muted);
       font-size: 14px;
-      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--ink-400);
+      margin-bottom: 18px;
     }
 
-    /* Contact */
+    .extra-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
 
+    .extra-list li {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-700);
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .extra-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-500);
+    }
+
+    .lang-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 14px;
+    }
+
+    .lang-row:last-child { border-bottom: 0; }
+
+    .lang-row strong { color: var(--ink-900); font-weight: 600; }
+    .lang-row span { color: var(--ink-500); font-size: 13px; }
+
+    /* ============================================================
+       CONTACT
+       ============================================================ */
     .contact-section {
-      background: var(--navy);
-      color: white;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 0%, rgba(37,99,235,.18), transparent 60%),
+        linear-gradient(160deg, var(--navy-900), var(--navy-700));
+      color: #fff;
       text-align: center;
+      padding: 96px 0;
       position: relative;
       overflow: hidden;
     }
 
-    .contact-section::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 700px;
-      height: 700px;
-      background: radial-gradient(circle, rgba(52,120,246,.15), transparent 65%);
-      pointer-events: none;
-    }
-
-    .contact-section .section-heading {
-      margin: 0 auto 30px;
+    .contact-inner {
+      max-width: 640px;
+      margin: 0 auto;
       position: relative;
       z-index: 1;
     }
 
-    .contact-section .section-heading h2 {
-      color: white;
+    .contact-section .eyebrow { color: #93b8ff; }
+
+    .contact-section h2 {
+      color: #fff;
+      font-size: clamp(30px, 3.8vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      line-height: 1.15;
     }
 
-    .contact-section .section-heading p {
-      color: #bdc9dc;
+    .contact-section p {
+      color: #b8c5da;
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 36px;
     }
 
-    .contact-links {
+    .contact-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 13px;
-      position: relative;
-      z-index: 1;
+      gap: 12px;
     }
 
-    .contact-links a {
-      border: 1px solid #536783;
-      color: white;
-      border-radius: 9px;
-      padding: 12px 19px;
+    .contact-actions .btn-primary {
+      box-shadow: 0 10px 24px -6px rgba(37,99,235,.6);
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .site-footer {
+      background: #060d1c;
+      color: #8896ac;
+      padding: 32px 0;
       font-size: 13px;
-      font-weight: 600;
-      transition: var(--transition);
     }
 
-    .contact-links a:hover {
-      background: var(--blue);
-      border-color: var(--blue);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -6px rgba(52,120,246,.4);
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
     }
 
-    /* Footer */
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-    footer {
-      background: #0b1425;
-      color: #9eabc0;
-      padding: 26px 0;
-      text-align: center;
+    .footer-brand .mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--navy-600);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 12px;
+      font-family: "Manrope", sans-serif;
+    }
+
+    .footer-meta {
+      display: flex;
+      gap: 20px;
+      align-items: center;
       font-size: 12px;
     }
 
-    .updated-badge {
-      display: inline-block;
-      background: rgba(52,120,246,.18);
-      color: #8eb7ff;
+    .updated-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(52,120,246,.14);
+      border: 1px solid rgba(52,120,246,.25);
+      color: #93b8ff;
+      border-radius: 99px;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .5px;
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-top: 10px;
-      border: 1px solid rgba(52,120,246,.3);
+      font-weight: 600;
+      letter-spacing: .2px;
     }
 
-    /* Responsive */
-
-    @media (max-width: 980px) {
-      .nav-links {
-        gap: 14px;
-      }
-
-      .nav-links a {
-        font-size: 12px;
-      }
-
-      .hero-grid {
-        gap: 35px;
-      }
-
-      .skills-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    .updated-pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
     }
 
-    @media (max-width: 780px) {
-      .menu-toggle {
-        display: block;
-      }
+    /* ============================================================
+       REVEAL ANIMATION
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .7s var(--ease), transform .7s var(--ease);
+    }
 
-      .nav-links {
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .hero-grid { gap: 40px; }
+      .expertise-grid { grid-template-columns: repeat(2, 1fr); }
+      .edu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 860px) {
+      .nav-menu {
         display: none;
         position: absolute;
-        top: 76px;
+        top: 72px;
         left: 0;
         right: 0;
-        background: white;
-        padding: 20px 5%;
-        border-bottom: 1px solid var(--border);
-        box-shadow: var(--shadow-strong);
         flex-direction: column;
         align-items: stretch;
-        gap: 15px;
+        gap: 0;
+        background: #fff;
+        padding: 12px 4%;
+        border-bottom: 1px solid var(--line);
+        box-shadow: var(--shadow);
       }
 
-      .nav-links.open {
-        display: flex;
-      }
+      .nav-menu.open { display: flex; }
 
-      .nav-links a {
-        font-size: 14px;
+      .nav-menu li { width: 100%; }
+
+      .nav-menu a {
         display: block;
+        padding: 12px 14px;
+        font-size: 14px;
+        border-radius: 6px;
       }
 
-      .nav-contact {
+      .nav-menu .nav-cta a {
+        margin: 6px 0 0;
         text-align: center;
       }
+
+      .nav-toggle { display: block; }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .portrait {
+        max-width: 240px;
+        justify-self: start;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+      }
+
+      .hero-stat {
+        padding: 0;
+        border-left: 0;
+      }
+
+      .about-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .profile-card { position: static; }
+
+      .research-card {
+        grid-template-columns: 1fr;
+        padding: 40px;
+        gap: 32px;
+      }
+
+      .research-visual {
+        aspect-ratio: 16 / 9;
+      }
+
+      .pub-card {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .pub-link {
+        justify-self: start;
+      }
+
+      .extras-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 700px) {
-      .navbar {
-        min-height: 68px;
+    @media (max-width: 640px) {
+      .section { padding: 72px 0; }
+      .hero { padding: 72px 0 80px; }
+      .contact-section { padding: 80px 0; }
+
+      .hero h1 { font-size: 32px; }
+      .hero-lede { font-size: 15px; }
+
+      .hero-stats {
+        grid-template-columns: 1fr 1fr;
       }
 
-      .nav-links {
-        top: 68px;
-      }
+      .hero-stat strong { font-size: 22px; }
 
-      .hero {
-        padding: 70px 0 100px;
-      }
-
-      .hero-grid,
-      .about-grid,
-      .research-card {
+      .expertise-grid,
+      .edu-grid,
+      .awards-grid,
+      .projects-grid {
         grid-template-columns: 1fr;
       }
 
-      .profile-wrap {
-        justify-content: flex-start;
+      .section-head { margin-bottom: 40px; }
+
+      .timeline { padding-left: 24px; }
+      .timeline-item::before { left: -32px; }
+
+      .research-card { padding: 32px 24px; }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
       }
 
-      .profile-frame {
-        width: 220px;
-        height: 245px;
-      }
-
-      section {
-        padding: 65px 0;
-      }
-
-      .skills-grid,
-      .extras-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .research-card {
-        padding: 28px;
-      }
-
-      .experience-item {
-        padding: 23px 20px;
-      }
-
-      .hero-description {
-        font-size: 15px;
-      }
-
-      .timeline {
-        margin-left: 4px;
-        padding-left: 22px;
-      }
-
-      .experience-item::before {
-        left: -30px;
-        width: 12px;
-        height: 12px;
-      }
+      .footer-meta { flex-direction: column; gap: 10px; }
     }
 
+    /* ============================================================
+       MOTION PREFERENCES
+       ============================================================ */
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
       *, *::before, *::after {
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
       }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .site-header, .hero-actions, .contact-section, .site-footer, .portrait-badge {
+        display: none !important;
+      }
+      body { color: #000; }
+      .section { padding: 24px 0; page-break-inside: avoid; }
+      .hero { background: #fff !important; color: #000 !important; padding: 0 0 24px; }
+      .hero h1, .hero-lede, .hero-stat strong, .hero-stat span { color: #000 !important; }
+      .timeline-item, .pub-card, .project-card, .edu-card { page-break-inside: avoid; }
     }
   </style>
 </head>
 
 <body>
 
-<header>
-  <div class="container navbar">
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="site-header">
+  <div class="container">
+    <div class="nav">
+      <a href="#home" class="brand" aria-label="Kamal Hussain – home">
+        <div class="brand-mark">KH</div>
+        <div>
+          <div class="brand-name">Kamal Hussain</div>
+          <span class="brand-role">AI Researcher & Engineer</span>
+        </div>
+      </a>
 
-    <a href="#home" class="brand" aria-label="Kamal Hussain home">
-      <div class="brand-mark">KH.</div>
-      <div>
-        <div class="brand-name">Kamal Hussain</div>
-        <span class="brand-role">AI Researcher & Engineer</span>
-      </div>
-    </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
 
-    <button class="menu-toggle" id="menuToggle"
-      aria-label="Toggle navigation" aria-expanded="false">☰</button>
-
-    <nav>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Expertise</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#research">Research</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#publications">Publications</a></li>
-        <li><a href="#awards">Awards</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a class="nav-contact" href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-
+      <nav aria-label="Primary">
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="#about">About</a></li>
+          <li><a href="#expertise">Expertise</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#publications">Publications</a></li>
+          <li><a href="#awards">Awards</a></li>
+          <li><a href="#education">Education</a></li>
+          <li class="nav-cta"><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </header>
 
 <main>
 
-  <!-- HERO -->
-
-  <section class="hero" id="home">
-    <div class="container hero-grid">
-
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-grid">
       <div>
-        <span class="eyebrow">AI Research · Machine Learning · Innovation</span>
+        <span class="hero-eyebrow"><span class="dot"></span>Open to research collaborations</span>
 
         <h1>
           Building intelligent systems that
-          <span>solve real-world problems.</span>
+          <span class="accent">solve real-world problems.</span>
         </h1>
 
-        <p class="hero-description">
-          I am Kamal Hussain, an AI researcher and machine learning engineer
-          specialising in computer vision, deep learning, graph neural
-          networks and intelligent autonomous systems. My work bridges
-          academic research and practical AI applications across healthcare,
-          autonomous racing and interactive simulation.
+        <p class="hero-lede">
+          I am Kamal Hussain — an AI researcher and machine learning engineer
+          working at the intersection of computer vision, deep learning, graph
+          neural networks and autonomous systems. My work bridges academic
+          research and practical applications across healthcare, autonomous
+          racing and interactive simulation.
         </p>
 
-        <div class="hero-buttons">
-          <a href="#research" class="btn btn-primary">Explore My Research</a>
-          <a href="assets/Kamal-Hussain-CV.pdf"
-             class="btn btn-outline" target="_blank" rel="noopener">
-            View My CV ↗
+        <div class="hero-actions">
+          <a href="#research" class="btn btn-primary">
+            Explore Research <span class="arrow">→</span>
+          </a>
+          <a href="assets/Kamal-Hussain-CV.pdf" class="btn btn-ghost" target="_blank" rel="noopener">
+            View CV <span class="arrow">↗</span>
           </a>
         </div>
       </div>
 
-      <div class="profile-wrap">
-        <div class="profile-frame">
-          <img
-            src="https://github.com/kamal786-khp.png"
-            alt="Kamal Hussain profile photograph"
-            loading="eager">
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-
-  <section id="about">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Introduction</span>
-        <h2>About Me</h2>
-        <p>Research-driven AI development, from scientific ideas to intelligent applications.</p>
-      </div>
-
-      <div class="about-grid">
-
-        <div class="about-text">
-          <p>
-            I am a PhD researcher in Informatics at the University of Minho,
-            Portugal, with more than seven years of experience in artificial
-            intelligence, machine learning and software development.
-          </p>
-
-          <p>
-            My research interests include graph neural networks, computer
-            vision, multimodal learning, natural language processing,
-            explainable AI and autonomous systems.
-          </p>
-
-          <p>
-            I have contributed to research projects involving multimodal
-            medical imaging, radiologist eye-tracking analysis, virtual
-            reality, autonomous racing and real-time driver telemetry.
-            I am particularly interested in developing reliable,
-            interpretable and computationally efficient AI systems.
-          </p>
-        </div>
-
-        <div class="about-card">
-          <h3>Professional Overview</h3>
-
-          <div class="detail-row">
-            <strong>Location</strong>
-            <span>Braga, Portugal</span>
-          </div>
-
-          <div class="detail-row">
-            <strong>Current focus</strong>
-            <span>AI Research & Development</span>
-          </div>
-
-          <div class="detail-row">
-            <strong>Research</strong>
-            <span>Computer Vision, GNNs, Deep Learning</span>
-          </div>
-
-          <div class="detail-row">
-            <strong>Education</strong>
-            <span>PhD in Informatics (in progress)</span>
-          </div>
-
-          <div class="detail-row">
-            <strong>GitHub</strong>
-            <span>kamal786-khp</span>
-          </div>
-        </div>
-
+      <div class="portrait">
+        <img src="https://github.com/kamal786-khp.png" alt="Portrait of Kamal Hussain" loading="eager">
+        <span class="portrait-badge"><span class="dot"></span>Braga, Portugal</span>
       </div>
     </div>
-  </section>
 
-  <!-- EXPERTISE -->
-
-  <section class="soft-section" id="skills">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Technical capabilities</span>
-        <h2>Areas of Expertise</h2>
-        <p>Core technologies and research capabilities across the AI development lifecycle.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>7+</strong>
+        <span>Years in AI &amp; ML</span>
       </div>
-
-      <div class="skills-grid">
-
-        <article class="skill-card">
-          <div class="skill-icon">⌘</div>
-          <h3>Programming</h3>
-          <p>Python, C++, C#, Java, SQL, MATLAB and object-oriented software development.</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icon">◈</div>
-          <h3>Machine & Deep Learning</h3>
-          <p>PyTorch, TensorFlow, Keras, scikit-learn, predictive modelling, model evaluation and feature engineering.</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icon">▦</div>
-          <h3>Computer Vision</h3>
-          <p>OpenCV, image processing, medical imaging, object detection, eye-tracking and visual analytics.</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icon">◎</div>
-          <h3>Graph Neural Networks</h3>
-          <p>Graph representation learning, GCNs, graph-based trajectory prediction and network analysis.</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icon">✧</div>
-          <h3>NLP & Generative AI</h3>
-          <p>LLMs, BERT, Hugging Face Transformers, text mining, speech-to-text and text-to-speech.</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icon">⚙</div>
-          <h3>Simulation & AI Systems</h3>
-          <p>Unity 3D, virtual reality, autonomous racing, telemetry analytics, Docker and real-time data pipelines.</p>
-        </article>
-
+      <div class="hero-stat">
+        <strong>5</strong>
+        <span>Research projects</span>
+      </div>
+      <div class="hero-stat">
+        <strong>2</strong>
+        <span>Peer-reviewed papers</span>
+      </div>
+      <div class="hero-stat">
+        <strong>PhD</strong>
+        <span>Informatics, U. Minho</span>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- EXPERIENCE -->
-
-  <section id="experience">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Career journey</span>
-        <h2>Professional Experience</h2>
-        <p>Research, development and teaching experience across academic and applied AI environments.</p>
-      </div>
-
-      <div class="timeline">
-
-        <article class="experience-item">
-          <h3>AI Research Fellow</h3>
-          <div class="company">Polytechnic Institute of Tomar · Portugal</div>
-          <div class="period">October 2025 – Present</div>
-          <p><strong>Project: AI-Powered Intelligent Coach for Racing Simulators</strong></p>
-          <ul>
-            <li>Developing an AI coaching framework using high-frequency racing simulator telemetry.</li>
-            <li>Designing a modular pipeline for data preprocessing, comparative lap analysis and anomaly detection.</li>
-            <li>Working on predictive driver-behaviour modelling and real-time coaching feedback.</li>
-            <li>Integrating speech technologies for proactive audio-based driver assistance.</li>
-          </ul>
-        </article>
-
-        <article class="experience-item">
-          <h3>AI Research Fellow</h3>
-          <div class="company">INESC-ID · Lisbon, Portugal</div>
-          <div class="period">February 2024 – May 2025</div>
-          <p><strong>Projects: XAVIER – Multimodal Medical Imaging & VR-Based Human Anatomy Studio</strong></p>
-          <ul>
-            <li>Developed multimodal deep-learning research using chest X-rays, radiologist annotations and eye-tracking data.</li>
-            <li>Investigated how clinical visual attention and gaze patterns can support medical image analysis.</li>
-            <li>Contributed to a multimodal lung-disease imaging benchmark dataset.</li>
-            <li>Integrated conversational AI, LLMs, speech recognition and speech synthesis into a VR anatomy environment.</li>
-          </ul>
-        </article>
-
-        <article class="experience-item">
-          <h3>AI Research Fellow</h3>
-          <div class="company">Polytechnic Institute of Tomar · Portugal</div>
-          <div class="period">March 2022 – June 2023</div>
-          <p><strong>Project: BREUCA – VR Autonomous Racing Cars</strong></p>
-          <ul>
-            <li>Researched deep learning and graph-based approaches for autonomous racing trajectory planning.</li>
-            <li>Worked on optimal trajectory estimation, opponent interaction and lap-time prediction.</li>
-            <li>Evaluated trajectory prediction approaches in simulation against established baselines.</li>
-            <li>Contributed to research on modular autonomous driving and racing systems.</li>
-          </ul>
-        </article>
-
-        <article class="experience-item">
-          <h3>Visiting Lecturer – Machine Learning & Computer Vision</h3>
-          <div class="company">University of Baltistan · Skardu, Pakistan</div>
-          <div class="period">March 2020 – October 2021</div>
-          <ul>
-            <li>Taught machine learning, computer vision, Python and practical programming laboratories.</li>
-            <li>Supervised student projects involving facial-paralysis detection and image processing.</li>
-            <li>Mentored projects in text-to-image synthesis and image encryption.</li>
-          </ul>
-        </article>
-
-        <article class="experience-item">
-          <h3>AI & Computer Vision Developer</h3>
-          <div class="company">ICEPT, Iqra University · Islamabad, Pakistan</div>
-          <div class="period">March 2015 – August 2019</div>
-          <ul>
-            <li>Developed computer vision, image processing, machine learning and NLP applications.</li>
-            <li>Worked on automated dental cavity detection and real-time object colour tracking.</li>
-            <li>Contributed to image/video cryptography and supervised text-mining research.</li>
-          </ul>
-        </article>
-
-      </div>
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Introduction</span>
+      <h2>About me</h2>
+      <p>Research-driven AI development, from scientific ideas to real-world intelligent applications.</p>
     </div>
-  </section>
 
-  <!-- RESEARCH -->
-
-  <section class="soft-section" id="research">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Research interests</span>
-        <h2>Research & Innovation</h2>
-        <p>Developing intelligent methods for complex real-world systems.</p>
-      </div>
-
-      <div class="research-card">
-
-        <div>
-          <span class="section-label">PhD Research</span>
-          <h3>Graph Representation Learning for Optimal Trajectory and Lap-Time Estimation in Autonomous Racing Cars</h3>
-
-          <p>
-            My doctoral research explores graph-based learning methods
-            for estimating optimal racing trajectories and lap times.
-            The objective is to combine structured track representations
-            and learning-based approaches to support efficient
-            autonomous racing decisions.
-          </p>
-
-          <div class="research-tags">
-            <span>Graph Neural Networks</span>
-            <span>Trajectory Prediction</span>
-            <span>Autonomous Racing</span>
-            <span>Deep Learning</span>
-            <span>Optimal Control</span>
-          </div>
-        </div>
-
-        <div class="research-visual">
-          <div>
-            <strong>GNN + AI</strong>
-            <span>Learning intelligent representations for autonomous systems</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- PROJECTS -->
-
-  <section id="projects">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Selected work</span>
-        <h2>Projects</h2>
-        <p>Research and engineering projects across autonomous systems, healthcare and simulation.</p>
-      </div>
-
-      <div class="projects-grid">
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>AI COACH</span>
-          </div>
-          <div class="project-body">
-            <h3>AI-Powered Intelligent Racing Coach</h3>
-            <p>
-              Real-time coaching framework for racing simulators, using
-              high-frequency telemetry to deliver lap analysis, anomaly
-              detection and speech-based driver feedback.
-            </p>
-            <div class="project-tags">
-              <span>Python</span>
-              <span>Telemetry</span>
-              <span>Speech AI</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>XAVIER</span>
-          </div>
-          <div class="project-body">
-            <h3>Multimodal Medical Imaging with Eye-Tracking</h3>
-            <p>
-              Deep-learning research combining chest X-rays, radiologist
-              annotations and gaze data to study how clinical visual
-              attention informs medical image analysis.
-            </p>
-            <div class="project-tags">
-              <span>PyTorch</span>
-              <span>Medical Imaging</span>
-              <span>Eye-Tracking</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>BREUCA</span>
-          </div>
-          <div class="project-body">
-            <h3>VR Autonomous Racing Cars</h3>
-            <p>
-              Deep learning and graph-based trajectory planning for
-              autonomous racing in virtual reality, including opponent
-              interaction and lap-time prediction.
-            </p>
-            <div class="project-tags">
-              <span>GNNs</span>
-              <span>Unity 3D</span>
-              <span>Autonomous Driving</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>VR ANATOMY</span>
-          </div>
-          <div class="project-body">
-            <h3>VR-Based Human Anatomy Studio</h3>
-            <p>
-              Conversational AI and LLM integration inside an immersive
-              VR anatomy environment, with speech recognition and speech
-              synthesis for natural interaction.
-            </p>
-            <div class="project-tags">
-              <span>LLMs</span>
-              <span>VR</span>
-              <span>Speech</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>DENTAL CV</span>
-          </div>
-          <div class="project-body">
-            <h3>Automated Dental Cavity Detection</h3>
-            <p>
-              Computer vision pipeline for detecting tooth cavities from
-              dental imagery, applying image processing and supervised
-              learning for automated screening.
-            </p>
-            <div class="project-tags">
-              <span>OpenCV</span>
-              <span>ML</span>
-              <span>Healthcare</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-        <article class="project-card">
-          <div class="project-visual">
-            <span>NLP ABUSE</span>
-          </div>
-          <div class="project-body">
-            <h3>Abusive Tweet Detection</h3>
-            <p>
-              Supervised learning research combining content-based and
-              contextualised features to detect abusive language on
-              Twitter, published in Heliyon (Elsevier).
-            </p>
-            <div class="project-tags">
-              <span>NLP</span>
-              <span>BERT</span>
-              <span>Text Mining</span>
-            </div>
-            <a href="#contact" class="project-link">Ask about this project ↗</a>
-          </div>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- PUBLICATIONS -->
-
-  <section class="soft-section" id="publications">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Scientific contributions</span>
-        <h2>Selected Publications</h2>
-        <p>Peer-reviewed research contributions in artificial intelligence and machine learning.</p>
-      </div>
-
-      <div class="publication-list">
-
-        <article class="publication">
-          <div class="journal">Smart Cities · MDPI · 2025</div>
-          <h3>
-            A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios
-          </h3>
-          <p>
-            Hussain, K., Moreira, C., Pereira, J., Jardim, S., & Jorge, J.
-            Smart Cities, 8(3), 79.
-          </p>
-          <a href="https://doi.org/10.3390/smartcities8030079"
-             target="_blank" rel="noopener">Read publication ↗</a>
-        </article>
-
-        <article class="publication">
-          <div class="journal">Heliyon · Elsevier · 2024</div>
-          <h3>
-            Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter
-          </h3>
-          <p>
-            Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A.,
-            Arafat, S., Daud, A., & Mushtaq, M.
-            Heliyon, 10(8), e29593.
-          </p>
-          <a href="https://doi.org/10.1016/j.heliyon.2024.e29593"
-             target="_blank" rel="noopener">Read publication ↗</a>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- AWARDS -->
-
-  <section id="awards">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Recognition</span>
-        <h2>Awards & Honors</h2>
-        <p>Scholarships, distinctions and recognition received throughout the academic journey.</p>
-      </div>
-
-      <div class="awards-grid">
-
-        <article class="award-card">
-          <div class="award-year">2022 – Present</div>
-          <h3>PhD Research Fellowship</h3>
-          <p>Funded research position at the University of Minho focused on graph representation learning for autonomous racing.</p>
-        </article>
-
-        <article class="award-card">
-          <div class="award-year">2017 – 2020</div>
-          <h3>MPhil Merit Scholarship</h3>
-          <p>Awarded for academic excellence during the MPhil in Computer Science at Quaid-i-Azam University.</p>
-        </article>
-
-        <article class="award-card">
-          <div class="award-year">2016</div>
-          <h3>Best Final Year Project Nominee</h3>
-          <p>Recognised for the BS thesis on automated tooth cavity detection using image processing techniques.</p>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- EDUCATION -->
-
-  <section class="soft-section" id="education">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Academic background</span>
-        <h2>Education</h2>
-        <p>Academic foundations in computer science, artificial intelligence and informatics.</p>
-      </div>
-
-      <div class="education-grid">
-
-        <article class="education-card">
-          <h3>PhD in Informatics</h3>
-          <p>University of Minho · Braga, Portugal</p>
-          <p class="date">February 2022 – Present</p>
-          <p>Research focus: autonomous racing and graph representation learning.</p>
-        </article>
-
-        <article class="education-card">
-          <h3>MPhil in Computer Science</h3>
-          <p>Quaid-i-Azam University · Islamabad, Pakistan</p>
-          <p class="date">September 2017 – July 2020</p>
-          <p>Thesis: Abusive Tweet Detection using Supervised Learning with Contextual Features.</p>
-        </article>
-
-        <article class="education-card">
-          <h3>BS in Computer Science</h3>
-          <p>Iqra University · Islamabad, Pakistan</p>
-          <p class="date">November 2012 – September 2016</p>
-          <p>Thesis: Tooth Cavity Detection using Image Processing Techniques.</p>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CERTIFICATIONS -->
-
-  <section id="additional">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Further development</span>
-        <h2>Certifications & Languages</h2>
-      </div>
-
-      <div class="extras-grid">
-
-        <div class="extra-card">
-          <h3>Certifications</h3>
-          <p>• Fine-Tune BERT for Text Classification with TensorFlow – Coursera</p>
-          <p>• Learning XAI: Explainable Artificial Intelligence – LinkedIn Learning</p>
-          <p>• Artificial Intelligence Foundations: Thinking Machines – LinkedIn Learning</p>
-        </div>
-
-        <div class="extra-card">
-          <h3>Languages</h3>
-          <p><strong>English:</strong> Advanced reading and listening; upper-intermediate speaking and writing.</p>
-          <p><strong>Urdu:</strong> Native proficiency.</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-
-  <section class="contact-section" id="contact">
-    <div class="container">
-
-      <div class="section-heading">
-        <span class="section-label">Get in touch</span>
-        <h2>Let's Connect</h2>
+    <div class="about-layout">
+      <div class="about-body">
         <p>
-          Interested in AI research, machine learning, computer vision
-          or collaborative opportunities? I would be pleased to connect.
+          I am a PhD researcher in Informatics at the University of Minho, Portugal,
+          with more than seven years of experience in artificial intelligence, machine
+          learning and software development.
+        </p>
+        <p>
+          My research interests span graph neural networks, computer vision, multimodal
+          learning, natural language processing, explainable AI and autonomous systems.
+          I am particularly drawn to problems where structured representations and
+          learning-based methods meet.
+        </p>
+        <p>
+          I have contributed to research projects involving multimodal medical imaging,
+          radiologist eye-tracking analysis, virtual reality, autonomous racing and
+          real-time driver telemetry. Across these projects, my focus has been on
+          building reliable, interpretable and computationally efficient AI systems
+          that hold up outside the lab.
         </p>
       </div>
 
-      <div class="contact-links">
-        <a href="mailto:kh.116179@gmail.com">Email Me</a>
-        <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/"
-           target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://github.com/kamal786-khp"
-           target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="assets/Kamal-Hussain-CV.pdf"
-           target="_blank" rel="noopener">Download CV ↗</a>
-      </div>
+      <aside class="profile-card" aria-label="Professional overview">
+        <h3>Profile</h3>
+        <dl>
+          <div class="row">
+            <dt>Location</dt>
+            <dd>Braga, Portugal</dd>
+          </div>
+          <div class="row">
+            <dt>Focus</dt>
+            <dd>AI research &amp; development</dd>
+          </div>
+          <div class="row">
+            <dt>Research</dt>
+            <dd>Computer vision · GNNs · deep learning</dd>
+          </div>
+          <div class="row">
+            <dt>Education</dt>
+            <dd>PhD in Informatics (in progress)</dd>
+          </div>
+          <div class="row">
+            <dt>GitHub</dt>
+            <dd>kamal786-khp</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EXPERTISE
+     ============================================================ -->
+<section class="section alt" id="expertise">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Technical capabilities</span>
+      <h2>Areas of expertise</h2>
+      <p>Core technologies and research capabilities across the AI development lifecycle.</p>
+    </div>
+
+    <div class="expertise-grid">
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">⌘</div>
+        <h3>Programming</h3>
+        <p>Python, C++, C#, Java, SQL and MATLAB — with a strong foundation in object-oriented design and clean, testable code.</p>
+      </article>
+
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">◈</div>
+        <h3>Machine &amp; Deep Learning</h3>
+        <p>PyTorch, TensorFlow, Keras and scikit-learn for predictive modelling, model evaluation, and feature engineering at scale.</p>
+      </article>
+
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">▦</div>
+        <h3>Computer Vision</h3>
+        <p>OpenCV, image processing, medical imaging, object detection, eye-tracking and visual analytics.</p>
+      </article>
+
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">◎</div>
+        <h3>Graph Neural Networks</h3>
+        <p>Graph representation learning, GCNs, graph-based trajectory prediction and network analysis for structured data.</p>
+      </article>
+
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">✧</div>
+        <h3>NLP &amp; Generative AI</h3>
+        <p>LLMs, BERT, Hugging Face Transformers, text mining, and speech-to-text / text-to-speech integration.</p>
+      </article>
+
+      <article class="expertise-card">
+        <div class="expertise-icon" aria-hidden="true">⚙</div>
+        <h3>Simulation &amp; Systems</h3>
+        <p>Unity 3D, virtual reality, autonomous racing, telemetry analytics, Docker and real-time data pipelines.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EXPERIENCE
+     ============================================================ -->
+<section class="section" id="experience">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Career</span>
+      <h2>Professional experience</h2>
+      <p>Research, development and teaching roles across academic and applied AI environments.</p>
+    </div>
+
+    <div class="timeline">
+
+      <article class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-period">Oct 2025 — Present</span>
+          <span class="timeline-org">Polytechnic Institute of Tomar · Portugal</span>
+        </div>
+        <h3>AI Research Fellow</h3>
+        <span class="timeline-project">AI-Powered Intelligent Coach for Racing Simulators</span>
+        <ul class="timeline-list">
+          <li>Developing an AI coaching framework using high-frequency racing simulator telemetry.</li>
+          <li>Designing a modular pipeline for data preprocessing, comparative lap analysis and anomaly detection.</li>
+          <li>Working on predictive driver-behaviour modelling and real-time coaching feedback.</li>
+          <li>Integrating speech technologies for proactive audio-based driver assistance.</li>
+        </ul>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-period">Feb 2024 — May 2025</span>
+          <span class="timeline-org">INESC-ID · Lisbon, Portugal</span>
+        </div>
+        <h3>AI Research Fellow</h3>
+        <span class="timeline-project">XAVIER — Multimodal Medical Imaging &amp; VR Anatomy Studio</span>
+        <ul class="timeline-list">
+          <li>Developed multimodal deep-learning research using chest X-rays, radiologist annotations and eye-tracking data.</li>
+          <li>Investigated how clinical visual attention and gaze patterns support medical image analysis.</li>
+          <li>Contributed to a multimodal lung-disease imaging benchmark dataset.</li>
+          <li>Integrated conversational AI, LLMs, speech recognition and speech synthesis into a VR anatomy environment.</li>
+        </ul>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-period">Mar 2022 — Jun 2023</span>
+          <span class="timeline-org">Polytechnic Institute of Tomar · Portugal</span>
+        </div>
+        <h3>AI Research Fellow</h3>
+        <span class="timeline-project">BREUCA — VR Autonomous Racing Cars</span>
+        <ul class="timeline-list">
+          <li>Researched deep learning and graph-based approaches for autonomous racing trajectory planning.</li>
+          <li>Worked on optimal trajectory estimation, opponent interaction and lap-time prediction.</li>
+          <li>Evaluated trajectory prediction approaches in simulation against established baselines.</li>
+          <li>Contributed to research on modular autonomous driving and racing systems.</li>
+        </ul>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-period">Mar 2020 — Oct 2021</span>
+          <span class="timeline-org">University of Baltistan · Skardu, Pakistan</span>
+        </div>
+        <h3>Visiting Lecturer — Machine Learning &amp; Computer Vision</h3>
+        <ul class="timeline-list">
+          <li>Taught machine learning, computer vision, Python and practical programming laboratories.</li>
+          <li>Supervised student projects involving facial-paralysis detection and image processing.</li>
+          <li>Mentored projects in text-to-image synthesis and image encryption.</li>
+        </ul>
+      </article>
+
+      <article class="timeline-item">
+        <div class="timeline-meta">
+          <span class="timeline-period">Mar 2015 — Aug 2019</span>
+          <span class="timeline-org">ICEPT, Iqra University · Islamabad, Pakistan</span>
+        </div>
+        <h3>AI &amp; Computer Vision Developer</h3>
+        <ul class="timeline-list">
+          <li>Developed computer vision, image processing, machine learning and NLP applications.</li>
+          <li>Worked on automated dental cavity detection and real-time object colour tracking.</li>
+          <li>Contributed to image/video cryptography and supervised text-mining research.</li>
+        </ul>
+      </article>
 
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- ============================================================
+     RESEARCH
+     ============================================================ -->
+<section class="section alt" id="research">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Doctoral research</span>
+      <h2>Research &amp; innovation</h2>
+      <p>Developing intelligent methods for complex, real-world systems.</p>
+    </div>
+
+    <div class="research-card">
+      <div>
+        <span class="eyebrow">PhD Research</span>
+        <h3>Graph Representation Learning for Optimal Trajectory and Lap-Time Estimation in Autonomous Racing Cars</h3>
+        <p>
+          My doctoral research explores graph-based learning methods for estimating
+          optimal racing trajectories and lap times. The objective is to combine
+          structured track representations with learning-based approaches to
+          support efficient autonomous racing decisions.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Graph Neural Networks</span>
+          <span class="chip">Trajectory Prediction</span>
+          <span class="chip">Autonomous Racing</span>
+          <span class="chip">Deep Learning</span>
+          <span class="chip">Optimal Control</span>
+        </div>
+      </div>
+
+      <div class="research-visual" aria-hidden="true">
+        <div>
+          <strong>GNN&nbsp;+&nbsp;AI</strong>
+          <small>Learning intelligent representations for autonomous systems</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PROJECTS
+     ============================================================ -->
+<section class="section" id="projects">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Selected work</span>
+      <h2>Projects</h2>
+      <p>Research and engineering projects across autonomous systems, healthcare and simulation.</p>
+    </div>
+
+    <div class="projects-grid">
+
+      <article class="project-card">
+        <div class="project-thumb"><span>AI Coach</span></div>
+        <div class="project-body">
+          <h3>AI-Powered Intelligent Racing Coach</h3>
+          <p>A real-time coaching framework for racing simulators that uses high-frequency telemetry for lap analysis, anomaly detection, and speech-based driver feedback.</p>
+          <div class="tag-row">
+            <span class="tag">Python</span>
+            <span class="tag">Telemetry</span>
+            <span class="tag">Speech AI</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-thumb"><span>Xavier</span></div>
+        <div class="project-body">
+          <h3>Multimodal Medical Imaging with Eye-Tracking</h3>
+          <p>Deep-learning research combining chest X-rays, radiologist annotations and gaze data to study how clinical visual attention informs medical image analysis.</p>
+          <div class="tag-row">
+            <span class="tag">PyTorch</span>
+            <span class="tag">Medical Imaging</span>
+            <span class="tag">Eye-Tracking</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-thumb"><span>Breuca</span></div>
+        <div class="project-body">
+          <h3>VR Autonomous Racing Cars</h3>
+          <p>Deep learning and graph-based trajectory planning for autonomous racing in virtual reality, including opponent interaction and lap-time prediction.</p>
+          <div class="tag-row">
+            <span class="tag">GNNs</span>
+            <span class="tag">Unity 3D</span>
+            <span class="tag">Autonomy</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-thumb"><span>VR Anatomy</span></div>
+        <div class="project-body">
+          <h3>VR-Based Human Anatomy Studio</h3>
+          <p>Conversational AI and LLM integration inside an immersive VR anatomy environment, with speech recognition and speech synthesis for natural interaction.</p>
+          <div class="tag-row">
+            <span class="tag">LLMs</span>
+            <span class="tag">VR</span>
+            <span class="tag">Speech</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-thumb"><span>Dental CV</span></div>
+        <div class="project-body">
+          <h3>Automated Dental Cavity Detection</h3>
+          <p>Computer vision pipeline for detecting tooth cavities from dental imagery, applying image processing and supervised learning for automated screening.</p>
+          <div class="tag-row">
+            <span class="tag">OpenCV</span>
+            <span class="tag">ML</span>
+            <span class="tag">Healthcare</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-thumb"><span>NLP</span></div>
+        <div class="project-body">
+          <h3>Abusive Tweet Detection</h3>
+          <p>Supervised learning research combining content-based and contextualised features to detect abusive language on Twitter, published in Heliyon (Elsevier).</p>
+          <div class="tag-row">
+            <span class="tag">NLP</span>
+            <span class="tag">BERT</span>
+            <span class="tag">Text Mining</span>
+          </div>
+          <a href="#contact" class="link-inline">Ask about this project →</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PUBLICATIONS
+     ============================================================ -->
+<section class="section alt" id="publications">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Scientific contributions</span>
+      <h2>Selected publications</h2>
+      <p>Peer-reviewed research contributions in artificial intelligence and machine learning.</p>
+    </div>
+
+    <div class="pub-list">
+
+      <article class="pub-card">
+        <div class="pub-meta">
+          <span class="pub-journal">Smart Cities · MDPI</span>
+          <span class="pub-year">2025</span>
+        </div>
+        <div>
+          <h3>A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios</h3>
+          <div class="authors">Hussain, K., Moreira, C., Pereira, J., Jardim, S., &amp; Jorge, J. — <em>Smart Cities</em>, 8(3), 79.</div>
+        </div>
+        <a class="pub-link" href="https://doi.org/10.3390/smartcities8030079" target="_blank" rel="noopener">Read →</a>
+      </article>
+
+      <article class="pub-card">
+        <div class="pub-meta">
+          <span class="pub-journal">Heliyon · Elsevier</span>
+          <span class="pub-year">2024</span>
+        </div>
+        <div>
+          <h3>Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter</h3>
+          <div class="authors">Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A., Arafat, S., Daud, A., &amp; Mushtaq, M. — <em>Heliyon</em>, 10(8), e29593.</div>
+        </div>
+        <a class="pub-link" href="https://doi.org/10.1016/j.heliyon.2024.e29593" target="_blank" rel="noopener">Read →</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AWARDS
+     ============================================================ -->
+<section class="section" id="awards">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Recognition</span>
+      <h2>Awards &amp; honours</h2>
+      <p>Scholarships, distinctions and recognition received throughout the academic journey.</p>
+    </div>
+
+    <div class="awards-grid">
+      <article class="award-card">
+        <div class="award-year">2022 — Present</div>
+        <h3>PhD Research Fellowship</h3>
+        <p>Funded research position at the University of Minho focused on graph representation learning for autonomous racing.</p>
+      </article>
+
+      <article class="award-card">
+        <div class="award-year">2017 — 2020</div>
+        <h3>MPhil Merit Scholarship</h3>
+        <p>Awarded for academic excellence during the MPhil in Computer Science at Quaid-i-Azam University.</p>
+      </article>
+
+      <article class="award-card">
+        <div class="award-year">2016</div>
+        <h3>Best Final Year Project Nominee</h3>
+        <p>Recognised for the BS thesis on automated tooth cavity detection using image processing techniques.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EDUCATION
+     ============================================================ -->
+<section class="section alt" id="education">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Academic background</span>
+      <h2>Education</h2>
+      <p>Academic foundations in computer science, artificial intelligence and informatics.</p>
+    </div>
+
+    <div class="edu-grid">
+      <article class="edu-card">
+        <div class="edu-period">Feb 2022 — Present</div>
+        <h3>PhD in Informatics</h3>
+        <div class="edu-institution">University of Minho · Braga, Portugal</div>
+        <div class="edu-thesis"><strong>Research focus:</strong> autonomous racing and graph representation learning.</div>
+      </article>
+
+      <article class="edu-card">
+        <div class="edu-period">Sep 2017 — Jul 2020</div>
+        <h3>MPhil in Computer Science</h3>
+        <div class="edu-institution">Quaid-i-Azam University · Islamabad, Pakistan</div>
+        <div class="edu-thesis"><strong>Thesis:</strong> Abusive Tweet Detection using Supervised Learning with Contextual Features.</div>
+      </article>
+
+      <article class="edu-card">
+        <div class="edu-period">Nov 2012 — Sep 2016</div>
+        <h3>BS in Computer Science</h3>
+        <div class="edu-institution">Iqra University · Islamabad, Pakistan</div>
+        <div class="edu-thesis"><strong>Thesis:</strong> Tooth Cavity Detection using Image Processing Techniques.</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EXTRAS
+     ============================================================ -->
+<section class="section" id="extras">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Further development</span>
+      <h2>Certifications &amp; languages</h2>
+    </div>
+
+    <div class="extras-grid">
+      <div class="extra-card">
+        <h3>Certifications</h3>
+        <ul class="extra-list">
+          <li>Fine-Tune BERT for Text Classification with TensorFlow — Coursera</li>
+          <li>Learning XAI: Explainable Artificial Intelligence — LinkedIn Learning</li>
+          <li>Artificial Intelligence Foundations: Thinking Machines — LinkedIn Learning</li>
+        </ul>
+      </div>
+
+      <div class="extra-card">
+        <h3>Languages</h3>
+        <div class="lang-row"><strong>English</strong><span>Advanced reading &amp; listening; upper-intermediate speaking &amp; writing</span></div>
+        <div class="lang-row"><strong>Urdu</strong><span>Native proficiency</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <span class="eyebrow">Get in touch</span>
+      <h2>Let&rsquo;s build something intelligent together.</h2>
+      <p>
+        Interested in AI research, machine learning, computer vision or
+        collaborative opportunities? I would be glad to connect.
+      </p>
+      <div class="contact-actions">
+        <a href="mailto:kh.116179@gmail.com" class="btn btn-primary">Email me</a>
+        <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/" class="btn btn-ghost" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://github.com/kamal786-khp" class="btn btn-ghost" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="assets/Kamal-Hussain-CV.pdf" class="btn btn-ghost" target="_blank" rel="noopener">CV ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<footer>
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="site-footer">
   <div class="container">
-    © <span id="year"></span> Kamal Hussain. All rights reserved.
-    <br>
-    AI Researcher · Machine Learning Engineer · Portugal
-    <br>
-    <span class="updated-badge">Last updated: December 2026</span>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="mark">KH</span>
+        <span>&copy; <span id="year"></span> Kamal Hussain · All rights reserved</span>
+      </div>
+      <div class="footer-meta">
+        <span>AI Researcher · Machine Learning Engineer · Portugal</span>
+        <span class="updated-pill">Last updated December 2026</span>
+      </div>
+    </div>
   </div>
 </footer>
 
 <script>
-  const menuToggle = document.getElementById("menuToggle");
-  const navLinks = document.getElementById("navLinks");
+  /* ---------- Year ---------- */
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-  menuToggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", isOpen);
-    menuToggle.textContent = isOpen ? "×" : "☰";
+  /* ---------- Mobile nav ---------- */
+  const toggle = document.getElementById('navToggle');
+  const menu   = document.getElementById('navMenu');
+
+  function closeMenu() {
+    menu.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  toggle.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
   });
 
-  document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.textContent = "☰";
-    });
+  menu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMenu);
   });
 
-  // Close mobile menu when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.textContent = "☰";
-    }
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target) && !toggle.contains(e.target)) closeMenu();
   });
 
-  document.getElementById("year").textContent =
-    new Date().getFullYear();
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  const revealEls = document.querySelectorAll('.section, .hero-grid, .hero-stats');
+  revealEls.forEach(el => el.classList.add('reveal'));
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
 </script>
 
 </body>
