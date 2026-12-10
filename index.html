@@ -1,2328 +1,905 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kamal Hussain | AI Researcher & Machine Learning Engineer</title>
-  <meta name="description" content="Kamal Hussain is an AI researcher and machine learning engineer specialising in computer vision, deep learning, graph neural networks and autonomous racing.">
-  <meta name="author" content="Kamal Hussain">
-  <meta name="theme-color" content="#0f1a2e">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
-  <style>
-    /* ============================================================
-       DESIGN TOKENS
-       ============================================================ */
-    :root {
-      --navy-900: #0a1428;
-      --navy-800: #0f1a2e;
-      --navy-700: #16233d;
-      --navy-600: #1d2f4f;
-      --blue-600: #2563eb;
-      --blue-500: #3478f6;
-      --blue-100: #e8efff;
-      --blue-50:  #f2f6ff;
-      --ink-900:  #131a26;
-      --ink-700:  #2d3748;
-      --ink-500:  #5a6779;
-      --ink-400:  #7a8699;
-      --ink-300:  #a4aebd;
-      --line:     #e4e8ef;
-      --line-soft:#eef1f6;
-      --paper:    #ffffff;
-      --paper-2:  #f8fafc;
-      --paper-3:  #f1f4f9;
-      --amber-600:#b45309;
-      --amber-100:#fef3c7;
-      --amber-50: #fffbeb;
-      --radius-sm: 8px;
-      --radius:    12px;
-      --radius-lg: 18px;
-      --shadow-sm: 0 1px 2px rgba(15,26,46,.04), 0 2px 6px rgba(15,26,46,.05);
-      --shadow:    0 4px 12px rgba(15,26,46,.06), 0 12px 28px -12px rgba(15,26,46,.12);
-      --shadow-lg: 0 12px 32px -8px rgba(15,26,46,.18), 0 24px 56px -20px rgba(15,26,46,.2);
-      --ease: cubic-bezier(.22,.61,.36,1);
-      --dur: .3s;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 90px;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--ink-700);
-      background: var(--paper);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-    }
-
-    h1, h2, h3, h4 {
-      font-family: "Manrope", sans-serif;
-      color: var(--ink-900);
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      font-weight: 700;
-    }
-
-    p { color: var(--ink-500); }
-
-    a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; height: auto; }
-    ul { list-style: none; }
-
-    .container {
-      width: min(1160px, 92%);
-      margin-inline: auto;
-    }
-
-    /* ============================================================
-       TOP BAR / NAVIGATION
-       ============================================================ */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255,255,255,.88);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      min-height: 72px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, var(--navy-700), var(--navy-900));
-      color: #fff;
-      border-radius: 10px;
-      font-family: "Manrope", sans-serif;
-      font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.5px;
-      box-shadow: 0 4px 10px -2px rgba(15,26,46,.25);
-    }
-
-    .brand-name {
-      font-family: "Manrope", sans-serif;
-      font-weight: 700;
-      font-size: 15.5px;
-      color: var(--ink-900);
-      line-height: 1.2;
-    }
-
-    .brand-role {
-      display: block;
-      font-size: 11.5px;
-      color: var(--ink-400);
-      font-weight: 500;
-      letter-spacing: .2px;
-    }
-
-    .nav-menu {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      list-style: none;
-    }
-
-    .nav-menu a {
-      display: inline-block;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--ink-500);
-      border-radius: 6px;
-      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
-    }
-
-    .nav-menu a:hover {
-      color: var(--ink-900);
-      background: var(--paper-3);
-    }
-
-    .nav-menu .nav-cta a {
-      background: var(--navy-800);
-      color: #fff;
-      font-weight: 600;
-      padding: 9px 16px;
-      margin-left: 6px;
-    }
-
-    .nav-menu .nav-cta a:hover {
-      background: var(--blue-600);
-      color: #fff;
-    }
-
-    .nav-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--paper);
-      cursor: pointer;
-      position: relative;
-    }
-
-    .nav-toggle span {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 16px;
-      height: 1.6px;
-      background: var(--ink-900);
-      border-radius: 2px;
-      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
-    }
-
-    .nav-toggle span:nth-child(1) { top: 14px; }
-    .nav-toggle span:nth-child(2) { top: 19px; }
-    .nav-toggle span:nth-child(3) { top: 24px; }
-
-    .nav-toggle[aria-expanded="true"] span:nth-child(1) {
-      top: 19px;
-      transform: translateX(-50%) rotate(45deg);
-    }
-    .nav-toggle[aria-expanded="true"] span:nth-child(2) {
-      opacity: 0;
-    }
-    .nav-toggle[aria-expanded="true"] span:nth-child(3) {
-      top: 19px;
-      transform: translateX(-50%) rotate(-45deg);
-    }
-
-    /* ============================================================
-       HERO
-       ============================================================ */
-    .hero {
-      position: relative;
-      background:
-        radial-gradient(ellipse 80% 60% at 70% 0%, rgba(37,99,235,.18), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 10% 100%, rgba(37,99,235,.10), transparent 60%),
-        linear-gradient(160deg, var(--navy-900) 0%, var(--navy-700) 100%);
-      color: #fff;
-      padding: 96px 0 112px;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 80%);
-      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 80%);
-      pointer-events: none;
-    }
-
-    .hero .container {
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, .9fr);
-      align-items: center;
-      gap: 64px;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px 6px 12px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 99px;
-      color: #c9dbff;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: .5px;
-      text-transform: uppercase;
-      margin-bottom: 28px;
-    }
-
-    .hero-eyebrow .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 3px rgba(74,222,128,.25);
-    }
-
-    .hero h1 {
-      color: #fff;
-      font-size: clamp(34px, 4.6vw, 56px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 24px;
-      max-width: 660px;
-    }
-
-    .hero h1 .accent {
-      background: linear-gradient(120deg, #93b8ff, #d3e2ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-lede {
-      color: #b8c5da;
-      font-size: 16.5px;
-      line-height: 1.75;
-      max-width: 580px;
-      margin-bottom: 36px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.1px;
-      transition: all var(--dur) var(--ease);
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--blue-600);
-      color: #fff;
-      box-shadow: 0 6px 16px -4px rgba(37,99,235,.5);
-    }
-    .btn-primary:hover {
-      background: #1d4fd6;
-      transform: translateY(-1px);
-      box-shadow: 0 10px 22px -6px rgba(37,99,235,.6);
-    }
-
-    .btn-ghost {
-      background: rgba(255,255,255,.04);
-      color: #fff;
-      border-color: rgba(255,255,255,.18);
-    }
-    .btn-ghost:hover {
-      background: rgba(255,255,255,.1);
-      border-color: rgba(255,255,255,.28);
-    }
-
-    .btn .arrow {
-      display: inline-block;
-      transition: transform var(--dur) var(--ease);
-    }
-    .btn:hover .arrow { transform: translate(2px, -2px); }
-
-    /* Portrait */
-    .portrait {
-      position: relative;
-      justify-self: center;
-      width: 100%;
-      max-width: 300px;
-      aspect-ratio: 4 / 5;
-      border-radius: 20px;
-      padding: 10px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.14);
-      backdrop-filter: blur(6px);
-      transform: rotate(1.5deg);
-      transition: transform .5s var(--ease);
-      box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
-    }
-
-    .portrait:hover {
-      transform: rotate(0) translateY(-4px);
-    }
-
-    .portrait img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 12px;
-    }
-
-    .portrait-badge {
-      position: absolute;
-      bottom: -14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #fff;
-      color: var(--ink-900);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .3px;
-      padding: 7px 14px;
-      border-radius: 99px;
-      box-shadow: var(--shadow);
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .portrait-badge .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34,197,94,.22);
-    }
-
-    /* Hero stats strip */
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0;
-      margin-top: 72px;
-      padding-top: 32px;
-      border-top: 1px solid rgba(255,255,255,.1);
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-stat {
-      padding: 0 24px;
-      border-left: 1px solid rgba(255,255,255,.1);
-    }
-    .hero-stat:first-child { border-left: 0; padding-left: 0; }
-
-    .hero-stat strong {
-      display: block;
-      font-family: "Manrope", sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
-
-    .hero-stat span {
-      font-size: 12.5px;
-      color: #9fb0c7;
-      font-weight: 500;
-    }
-
-    /* ============================================================
-       SECTION BASE
-       ============================================================ */
-    .section {
-      padding: 96px 0;
-      position: relative;
-    }
-
-    .section.alt {
-      background: var(--paper-2);
-      border-top: 1px solid var(--line-soft);
-      border-bottom: 1px solid var(--line-soft);
-    }
-
-    .section-head {
-      max-width: 680px;
-      margin-bottom: 56px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: var(--blue-600);
-      margin-bottom: 14px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(28px, 3.4vw, 40px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin-bottom: 14px;
-    }
-
-    .section-head p {
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--ink-500);
-    }
-
-    /* ============================================================
-       ABOUT
-       ============================================================ */
-    .about-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: 64px;
-      align-items: start;
-    }
-
-    .about-body {
-      font-family: "Source Serif 4", Georgia, serif;
-      font-size: 17px;
-      line-height: 1.75;
-      color: var(--ink-700);
-    }
-
-    .about-body p {
-      color: var(--ink-700);
-      margin-bottom: 20px;
-    }
-
-    .about-body p:first-letter {
-      font-size: 1.05em;
-    }
-
-    .about-body p:last-child { margin-bottom: 0; }
-
-    .profile-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 28px 30px;
-      box-shadow: var(--shadow-sm);
-      position: sticky;
-      top: 100px;
-    }
-
-    .profile-card h3 {
-      font-size: 13px;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: var(--ink-400);
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-
-    .profile-card dl {
-      display: grid;
-      gap: 0;
-    }
-
-    .profile-card .row {
-      display: grid;
-      grid-template-columns: 110px 1fr;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--line-soft);
-      font-size: 14px;
-    }
-
-    .profile-card .row:last-child { border-bottom: 0; }
-
-    .profile-card dt {
-      color: var(--ink-400);
-      font-weight: 500;
-      font-size: 13px;
-    }
-
-    .profile-card dd {
-      color: var(--ink-900);
-      font-weight: 500;
-    }
-
-    /* ============================================================
-       EXPERTISE
-       ============================================================ */
-    .expertise-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .expertise-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 28px;
-      transition: all var(--dur) var(--ease);
-      position: relative;
-    }
-
-    .expertise-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow);
-      border-color: #c9d6ee;
-    }
-
-    .expertise-icon {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      border-radius: 10px;
-      background: var(--blue-50);
-      color: var(--blue-600);
-      margin-bottom: 18px;
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .expertise-card h3 {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-900);
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-
-    .expertise-card p {
-      font-size: 14px;
-      line-height: 1.65;
-      color: var(--ink-500);
-    }
-
-    /* ============================================================
-       EXPERIENCE (TIMELINE)
-       ============================================================ */
-    .timeline {
-      max-width: 860px;
-      position: relative;
-      padding-left: 32px;
-      border-left: 1.5px solid var(--line);
-    }
-
-    .timeline-item {
-      position: relative;
-      padding-bottom: 40px;
-    }
-
-    .timeline-item:last-child { padding-bottom: 0; }
-
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -40px;
-      top: 8px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--paper);
-      border: 2.5px solid var(--blue-600);
-      box-shadow: 0 0 0 4px var(--paper);
-    }
-
-    .timeline-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .timeline-period {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--blue-600);
-      background: var(--blue-50);
-      padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: -0.1px;
-    }
-
-    .timeline-org {
-      font-size: 13px;
-      color: var(--ink-400);
-      font-weight: 500;
-    }
-
-    .timeline-item h3 {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--ink-900);
-      margin-bottom: 10px;
-      letter-spacing: -0.015em;
-    }
-
-    .timeline-project {
-      display: inline-block;
-      font-size: 13.5px;
-      color: var(--ink-700);
-      font-weight: 600;
-      margin-bottom: 12px;
-      padding-left: 12px;
-      border-left: 2px solid var(--line);
-    }
-
-    .timeline-list {
-      list-style: none;
-      padding: 0;
-      display: grid;
-      gap: 6px;
-    }
-
-    .timeline-list li {
-      position: relative;
-      padding-left: 20px;
-      font-size: 14px;
-      line-height: 1.65;
-      color: var(--ink-500);
-    }
-
-    .timeline-list li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 10px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ink-300);
-    }
-
-    /* ============================================================
-       RESEARCH CARD
-       ============================================================ */
-    .research-card {
-      background: linear-gradient(135deg, var(--navy-900), var(--navy-600));
-      border-radius: var(--radius-lg);
-      padding: 56px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
-      gap: 48px;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      color: #fff;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .research-card::after {
-      content: "";
-      position: absolute;
-      top: -30%;
-      right: -10%;
-      width: 480px;
-      height: 480px;
-      background: radial-gradient(circle, rgba(52,120,246,.35), transparent 70%);
-      pointer-events: none;
-    }
-
-    .research-card .eyebrow {
-      color: #93b8ff;
-    }
-
-    .research-card h3 {
-      color: #fff;
-      font-size: clamp(22px, 2.4vw, 30px);
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-    }
-
-    .research-card p {
-      color: #b8c5da;
-      font-size: 15px;
-      line-height: 1.75;
-      margin-bottom: 0;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 24px;
-    }
-
-    .chip {
-      display: inline-block;
-      padding: 6px 12px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: .2px;
-      color: #d3e2ff;
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 99px;
-      transition: all var(--dur) var(--ease);
-    }
-
-    .chip:hover {
-      background: rgba(52,120,246,.25);
-      border-color: rgba(52,120,246,.4);
-      color: #fff;
-    }
-
-    .research-visual {
-      display: grid;
-      place-items: center;
-      text-align: center;
-      aspect-ratio: 1 / 1;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: var(--radius);
-      padding: 28px;
-      position: relative;
-      z-index: 1;
-      backdrop-filter: blur(8px);
-    }
-
-    .research-visual strong {
-      display: block;
-      font-family: "Manrope", sans-serif;
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #fff;
-      margin-bottom: 8px;
-      line-height: 1;
-    }
-
-    .research-visual small {
-      display: block;
-      color: #93b8ff;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: .3px;
-      line-height: 1.5;
-      max-width: 180px;
-      margin: 0 auto;
-    }
-
-    /* ============================================================
-       PROJECTS
-       ============================================================ */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 22px;
-    }
-
-    .project-card {
-      display: flex;
-      flex-direction: column;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: all var(--dur) var(--ease);
-      height: 100%;
-    }
-
-    .project-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-      border-color: #c9d6ee;
-    }
-
-    .project-thumb {
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, var(--navy-700), var(--navy-600));
-      display: grid;
-      place-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-thumb::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    .project-thumb span {
-      position: relative;
-      z-index: 1;
-      font-family: "Manrope", sans-serif;
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 1px;
-      color: #93b8ff;
-      text-transform: uppercase;
-    }
-
-    .project-body {
-      padding: 22px 24px 24px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .project-body h3 {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-900);
-      margin-bottom: 10px;
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-    }
-
-    .project-body p {
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--ink-500);
-      margin-bottom: 16px;
-      flex: 1;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: .3px;
-      padding: 4px 9px;
-      background: var(--paper-3);
-      color: var(--ink-700);
-      border-radius: 5px;
-      text-transform: uppercase;
-    }
-
-    .link-inline {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--blue-600);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: gap var(--dur) var(--ease);
-    }
-
-    .link-inline:hover { gap: 8px; }
-
-    /* ============================================================
-       PUBLICATIONS
-       ============================================================ */
-    .pub-group {
-      margin-bottom: 48px;
-    }
-
-    .pub-group:last-child { margin-bottom: 0; }
-
-    .pub-group-head {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .pub-group-head h3 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink-900);
-      margin: 0;
-    }
-
-    .pub-group-head .count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 8px;
-      background: var(--paper-3);
-      color: var(--ink-500);
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .pub-group-head .status-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-      padding: 4px 10px;
-      background: var(--amber-50);
-      color: var(--amber-600);
-      border: 1px solid var(--amber-100);
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .3px;
-      text-transform: uppercase;
-    }
-
-    .pub-group-head .status-tag::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--amber-600);
-      box-shadow: 0 0 0 2px rgba(180,83,9,.15);
-    }
-
-    .pub-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .pub-card {
-      display: grid;
-      grid-template-columns: 150px 1fr auto;
-      gap: 28px;
-      align-items: start;
-      padding: 24px 28px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      transition: all var(--dur) var(--ease);
-    }
-
-    .pub-card:hover {
-      border-color: #c9d6ee;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pub-card.is-review {
-      background: linear-gradient(180deg, var(--amber-50) 0%, var(--paper) 120px);
-      border-color: #f0e2b8;
-    }
-
-    .pub-card.is-review:hover {
-      border-color: #e7d291;
-      box-shadow: 0 4px 12px rgba(180,83,9,.08), 0 12px 28px -12px rgba(180,83,9,.12);
-    }
-
-    .pub-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .pub-journal {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .3px;
-      color: var(--blue-600);
-      text-transform: uppercase;
-      line-height: 1.4;
-    }
-
-    .pub-card.is-review .pub-journal {
-      color: var(--amber-600);
-    }
-
-    .pub-year {
-      font-size: 12px;
-      color: var(--ink-400);
-      font-weight: 500;
-    }
-
-    .pub-card h3 {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink-900);
-      line-height: 1.45;
-      letter-spacing: -0.01em;
-      margin-bottom: 8px;
-    }
-
-    .pub-card .authors {
-      font-size: 13px;
-      color: var(--ink-500);
-      line-height: 1.55;
-    }
-
-    .pub-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--amber-600);
-      padding: 3px 10px;
-      background: rgba(180,83,9,.08);
-      border-radius: 5px;
-      letter-spacing: .2px;
-    }
-
-    .pub-status .pulse {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--amber-600);
-      box-shadow: 0 0 0 3px rgba(180,83,9,.18);
-    }
-
-    .pub-link {
-      align-self: center;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--blue-600);
-      white-space: nowrap;
-      padding: 8px 14px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      transition: all var(--dur) var(--ease);
-    }
-
-    .pub-link:hover {
-      background: var(--blue-600);
-      color: #fff;
-      border-color: var(--blue-600);
-    }
-
-    .pub-link.is-disabled {
-      color: var(--ink-400);
-      border-color: var(--line);
-      background: var(--paper-3);
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .pub-link.is-amber {
-      color: var(--amber-600);
-    }
-
-    .pub-link.is-amber:hover {
-      background: var(--amber-600);
-      color: #fff;
-      border-color: var(--amber-600);
-    }
-
-    /* ============================================================
-       AWARDS
-       ============================================================ */
-    .awards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-
-    .award-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 26px 28px;
-      position: relative;
-      transition: all var(--dur) var(--ease);
-    }
-
-    .award-card::before {
-      content: "★";
-      position: absolute;
-      top: 20px;
-      right: 22px;
-      font-size: 15px;
-      color: #f5b400;
-      opacity: .9;
-      line-height: 1;
-    }
-
-    .award-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow);
-      border-color: #e7d9a3;
-    }
-
-    .award-year {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: .6px;
-      color: var(--blue-600);
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .award-card h3 {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink-900);
-      margin-bottom: 8px;
-      padding-right: 24px;
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-    }
-
-    .award-card p {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--ink-500);
-    }
-
-    /* ============================================================
-       EDUCATION
-       ============================================================ */
-    .edu-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .edu-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 28px;
-      transition: all var(--dur) var(--ease);
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .edu-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow);
-      border-color: #c9d6ee;
-    }
-
-    .edu-period {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--blue-600);
-      letter-spacing: .2px;
-      margin-bottom: 10px;
-    }
-
-    .edu-card h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--ink-900);
-      margin-bottom: 6px;
-      line-height: 1.35;
-      letter-spacing: -0.01em;
-    }
-
-    .edu-institution {
-      font-size: 13.5px;
-      color: var(--ink-500);
-      margin-bottom: 14px;
-      font-weight: 500;
-    }
-
-    .edu-thesis {
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--ink-500);
-      padding-top: 14px;
-      border-top: 1px solid var(--line-soft);
-      margin-top: auto;
-    }
-
-    .edu-thesis strong {
-      color: var(--ink-700);
-      font-weight: 600;
-    }
-
-    /* ============================================================
-       EXTRAS
-       ============================================================ */
-    .extras-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .extra-card {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 28px;
-    }
-
-    .extra-card h3 {
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--ink-400);
-      margin-bottom: 18px;
-    }
-
-    .extra-list {
-      list-style: none;
-      display: grid;
-      gap: 12px;
-    }
-
-    .extra-list li {
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--ink-700);
-      padding-left: 20px;
-      position: relative;
-    }
-
-    .extra-list li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 8px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--blue-500);
-    }
-
-    .lang-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line-soft);
-      font-size: 14px;
-    }
-
-    .lang-row:last-child { border-bottom: 0; }
-
-    .lang-row strong { color: var(--ink-900); font-weight: 600; }
-    .lang-row span { color: var(--ink-500); font-size: 13px; }
-
-    /* ============================================================
-       CONTACT
-       ============================================================ */
-    .contact-section {
-      background:
-        radial-gradient(ellipse 70% 60% at 50% 0%, rgba(37,99,235,.18), transparent 60%),
-        linear-gradient(160deg, var(--navy-900), var(--navy-700));
-      color: #fff;
-      text-align: center;
-      padding: 96px 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .contact-inner {
-      max-width: 640px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    .contact-section .eyebrow { color: #93b8ff; }
-
-    .contact-section h2 {
-      color: #fff;
-      font-size: clamp(30px, 3.8vw, 42px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin-bottom: 16px;
-      line-height: 1.15;
-    }
-
-    .contact-section p {
-      color: #b8c5da;
-      font-size: 16px;
-      line-height: 1.7;
-      margin-bottom: 36px;
-    }
-
-    .contact-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .contact-actions .btn-primary {
-      box-shadow: 0 10px 24px -6px rgba(37,99,235,.6);
-    }
-
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    .site-footer {
-      background: #060d1c;
-      color: #8896ac;
-      padding: 32px 0;
-      font-size: 13px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .footer-brand .mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      background: var(--navy-600);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #fff;
-      font-size: 12px;
-      font-family: "Manrope", sans-serif;
-    }
-
-    .footer-meta {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-      font-size: 12px;
-    }
-
-    .updated-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: rgba(52,120,246,.14);
-      border: 1px solid rgba(52,120,246,.25);
-      color: #93b8ff;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .2px;
-    }
-
-    .updated-pill::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
-
-    /* ============================================================
-       REVEAL ANIMATION
-       ============================================================ */
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity .7s var(--ease), transform .7s var(--ease);
-    }
-
-    .reveal.in {
-      opacity: 1;
-      transform: none;
-    }
-
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 1024px) {
-      .hero-grid { gap: 40px; }
-      .expertise-grid { grid-template-columns: repeat(2, 1fr); }
-      .edu-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 860px) {
-      .nav-menu {
-        display: none;
-        position: absolute;
-        top: 72px;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-        background: #fff;
-        padding: 12px 4%;
-        border-bottom: 1px solid var(--line);
-        box-shadow: var(--shadow);
-      }
-
-      .nav-menu.open { display: flex; }
-
-      .nav-menu li { width: 100%; }
-
-      .nav-menu a {
-        display: block;
-        padding: 12px 14px;
-        font-size: 14px;
-        border-radius: 6px;
-      }
-
-      .nav-menu .nav-cta a {
-        margin: 6px 0 0;
-        text-align: center;
-      }
-
-      .nav-toggle { display: block; }
-
-      .hero-grid {
-        grid-template-columns: 1fr;
-        gap: 48px;
-      }
-
-      .portrait {
-        max-width: 240px;
-        justify-self: start;
-      }
-
-      .hero-stats {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
-        margin-top: 56px;
-      }
-
-      .hero-stat {
-        padding: 0;
-        border-left: 0;
-      }
-
-      .about-layout {
-        grid-template-columns: 1fr;
-        gap: 40px;
-      }
-
-      .profile-card { position: static; }
-
-      .research-card {
-        grid-template-columns: 1fr;
-        padding: 40px;
-        gap: 32px;
-      }
-
-      .research-visual {
-        aspect-ratio: 16 / 9;
-      }
-
-      .pub-card {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .pub-link {
-        justify-self: start;
-      }
-
-      .pub-group-head {
-        flex-wrap: wrap;
-      }
-
-      .pub-group-head .status-tag {
-        margin-left: 0;
-      }
-
-      .extras-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 640px) {
-      .section { padding: 72px 0; }
-      .hero { padding: 72px 0 80px; }
-      .contact-section { padding: 80px 0; }
-
-      .hero h1 { font-size: 32px; }
-      .hero-lede { font-size: 15px; }
-
-      .hero-stats {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .hero-stat strong { font-size: 22px; }
-
-      .expertise-grid,
-      .edu-grid,
-      .awards-grid,
-      .projects-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section-head { margin-bottom: 40px; }
-
-      .timeline { padding-left: 24px; }
-      .timeline-item::before { left: -32px; }
-
-      .research-card { padding: 32px 24px; }
-
-      .footer-inner {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      .footer-meta { flex-direction: column; gap: 10px; }
-    }
-
-    /* ============================================================
-       MOTION PREFERENCES
-       ============================================================ */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .reveal { opacity: 1; transform: none; }
-    }
-
-    /* ============================================================
-       PRINT
-       ============================================================ */
-    @media print {
-      .site-header, .hero-actions, .contact-section, .site-footer, .portrait-badge {
-        display: none !important;
-      }
-      body { color: #000; }
-      .section { padding: 24px 0; page-break-inside: avoid; }
-      .hero { background: #fff !important; color: #000 !important; padding: 0 0 24px; }
-      .hero h1, .hero-lede, .hero-stat strong, .hero-stat span { color: #000 !important; }
-      .timeline-item, .pub-card, .project-card, .edu-card { page-break-inside: avoid; }
-    }
-  </style>
-</head>
-
-<body>
-
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
-<header class="site-header">
-  <div class="container">
-    <div class="nav">
-      <a href="#home" class="brand" aria-label="Kamal Hussain – home">
-        <div class="brand-mark">KH</div>
-        <div>
-          <div class="brand-name">Kamal Hussain</div>
-          <span class="brand-role">AI Researcher & Engineer</span>
-        </div>
-      </a>
-
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
-        <span></span><span></span><span></span>
-      </button>
-
-      <nav aria-label="Primary">
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="#about">About</a></li>
-          <li><a href="#expertise">Expertise</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#research">Research</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#publications">Publications</a></li>
-          <li><a href="#awards">Awards</a></li>
-          <li><a href="#education">Education</a></li>
-          <li class="nav-cta"><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-    </div>
-  </div>
-</header>
-
-<main>
-
-<!-- ============================================================
-     HERO
-     ============================================================ -->
-<section class="hero" id="home">
-  <div class="container">
-    <div class="hero-grid">
-      <div>
-        <span class="hero-eyebrow"><span class="dot"></span>Open to research collaborations</span>
-
-        <h1>
-          Building intelligent systems that
-          <span class="accent">solve real-world problems.</span>
-        </h1>
-
-        <p class="hero-lede">
-          I am Kamal Hussain — an AI researcher and machine learning engineer
-          working at the intersection of computer vision, deep learning, graph
-          neural networks and autonomous systems. My work bridges academic
-          research and practical applications across healthcare, autonomous
-          racing and interactive simulation.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#research" class="btn btn-primary">
-            Explore Research <span class="arrow">→</span>
-          </a>
-          <a href="assets/Kamal-Hussain-CV.pdf" class="btn btn-ghost" target="_blank" rel="noopener">
-            View CV <span class="arrow">↗</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="portrait">
-        <img src="https://github.com/kamal786-khp.png" alt="Portrait of Kamal Hussain" loading="eager">
-        <span class="portrait-badge"><span class="dot"></span>Braga, Portugal</span>
-      </div>
-    </div>
-
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <strong>7+</strong>
-        <span>Years in AI &amp; ML</span>
-      </div>
-      <div class="hero-stat">
-        <strong>5</strong>
-        <span>Research projects</span>
-      </div>
-      <div class="hero-stat">
-        <strong>4</strong>
-        <span>Manuscripts (2 published, 2 under review)</span>
-      </div>
-      <div class="hero-stat">
-        <strong>PhD</strong>
-        <span>Informatics, U. Minho</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     ABOUT
-     ============================================================ -->
-<section class="section" id="about">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Introduction</span>
-      <h2>About me</h2>
-      <p>Research-driven AI development, from scientific ideas to real-world intelligent applications.</p>
-    </div>
-
-    <div class="about-layout">
-      <div class="about-body">
-        <p>
-          I am a PhD researcher in Informatics at the University of Minho, Portugal,
-          with more than seven years of experience in artificial intelligence, machine
-          learning and software development.
-        </p>
-        <p>
-          My research interests span graph neural networks, computer vision, multimodal
-          learning, natural language processing, explainable AI and autonomous systems.
-          I am particularly drawn to problems where structured representations and
-          learning-based methods meet.
-        </p>
-        <p>
-          I have contributed to research projects involving multimodal medical imaging,
-          radiologist eye-tracking analysis, virtual reality, autonomous racing and
-          real-time driver telemetry. Across these projects, my focus has been on
-          building reliable, interpretable and computationally efficient AI systems
-          that hold up outside the lab.
-        </p>
-      </div>
-
-      <aside class="profile-card" aria-label="Professional overview">
-        <h3>Profile</h3>
-        <dl>
-          <div class="row">
-            <dt>Location</dt>
-            <dd>Braga, Portugal</dd>
-          </div>
-          <div class="row">
-            <dt>Focus</dt>
-            <dd>AI research &amp; development</dd>
-          </div>
-          <div class="row">
-            <dt>Research</dt>
-            <dd>Computer vision · GNNs · deep learning</dd>
-          </div>
-          <div class="row">
-            <dt>Education</dt>
-            <dd>PhD in Informatics (in progress)</dd>
-          </div>
-          <div class="row">
-            <dt>GitHub</dt>
-            <dd>kamal786-khp</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     EXPERTISE
-     ============================================================ -->
-<section class="section alt" id="expertise">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Technical capabilities</span>
-      <h2>Areas of expertise</h2>
-      <p>Core technologies and research capabilities across the AI development lifecycle.</p>
-    </div>
-
-    <div class="expertise-grid">
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">⌘</div>
-        <h3>Programming</h3>
-        <p>Python, C++, C#, Java, SQL and MATLAB — with a strong foundation in object-oriented design and clean, testable code.</p>
-      </article>
-
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">◈</div>
-        <h3>Machine &amp; Deep Learning</h3>
-        <p>PyTorch, TensorFlow, Keras and scikit-learn for predictive modelling, model evaluation, and feature engineering at scale.</p>
-      </article>
-
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">▦</div>
-        <h3>Computer Vision</h3>
-        <p>OpenCV, image processing, medical imaging, object detection, eye-tracking and visual analytics.</p>
-      </article>
-
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">◎</div>
-        <h3>Graph Neural Networks</h3>
-        <p>Graph representation learning, GCNs, graph-based trajectory prediction and network analysis for structured data.</p>
-      </article>
-
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">✧</div>
-        <h3>NLP &amp; Generative AI</h3>
-        <p>LLMs, BERT, Hugging Face Transformers, text mining, and speech-to-text / text-to-speech integration.</p>
-      </article>
-
-      <article class="expertise-card">
-        <div class="expertise-icon" aria-hidden="true">⚙</div>
-        <h3>Simulation &amp; Systems</h3>
-        <p>Unity 3D, virtual reality, autonomous racing, telemetry analytics, Docker and real-time data pipelines.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     EXPERIENCE
-     ============================================================ -->
-<section class="section" id="experience">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Career</span>
-      <h2>Professional experience</h2>
-      <p>Research, development and teaching roles across academic and applied AI environments.</p>
-    </div>
-
-    <div class="timeline">
-
-      <article class="timeline-item">
-        <div class="timeline-meta">
-          <span class="timeline-period">Oct 2025 — Present</span>
-          <span class="timeline-org">Polytechnic Institute of Tomar · Portugal</span>
-        </div>
-        <h3>AI Research Fellow</h3>
-        <span class="timeline-project">AI-Powered Intelligent Coach for Racing Simulators</span>
-        <ul class="timeline-list">
-          <li>Developing an AI coaching framework using high-frequency racing simulator telemetry.</li>
-          <li>Designing a modular pipeline for data preprocessing, comparative lap analysis and anomaly detection.</li>
-          <li>Working on predictive driver-behaviour modelling and real-time coaching feedback.</li>
-          <li>Integrating speech technologies for proactive audio-based driver assistance.</li>
-        </ul>
-      </article>
-
-      <article class="timeline-item">
-        <div class="timeline-meta">
-          <span class="timeline-period">Feb 2024 — May 2025</span>
-          <span class="timeline-org">INESC-ID · Lisbon, Portugal</span>
-        </div>
-        <h3>AI Research Fellow</h3>
-        <span class="timeline-project">XAVIER — Multimodal Medical Imaging &amp; VR Anatomy Studio</span>
-        <ul class="timeline-list">
-          <li>Developed multimodal deep-learning research using chest X-rays, radiologist annotations and eye-tracking data.</li>
-          <li>Investigated how clinical visual attention and gaze patterns support medical image analysis.</li>
-          <li>Contributed to a multimodal lung-disease imaging benchmark dataset.</li>
-          <li>Integrated conversational AI, LLMs, speech recognition and speech synthesis into a VR anatomy environment.</li>
-        </ul>
-      </article>
-
-      <article class="timeline-item">
-        <div class="timeline-meta">
-          <span class="timeline-period">Mar 2022 — Jun 2023</span>
-          <span class="timeline-org">Polytechnic Institute of Tomar · Portugal</span>
-        </div>
-        <h3>AI Research Fellow</h3>
-        <span class="timeline-project">BREUCA — VR Autonomous Racing Cars</span>
-        <ul class="timeline-list">
-          <li>Researched deep learning and graph-based approaches for autonomous racing trajectory planning.</li>
-          <li>Worked on optimal trajectory estimation, opponent interaction and lap-time prediction.</li>
-          <li>Evaluated trajectory prediction approaches in simulation against established baselines.</li>
-          <li>Contributed to research on modular autonomous driving and racing systems.</li>
-        </ul>
-      </article>
-
-      <article class="timeline-item">
-        <div class="timeline-meta">
-          <span class="timeline-period">Mar 2020 — Oct 2021</span>
-          <span class="timeline-org">University of Baltistan · Skardu, Pakistan</span>
-        </div>
-        <h3>Visiting Lecturer — Machine Learning &amp; Computer Vision</h3>
-        <ul class="timeline-list">
-          <li>Taught machine learning, computer vision, Python and practical programming laboratories.</li>
-          <li>Supervised student projects involving facial-paralysis detection and image processing.</li>
-          <li>Mentored projects in text-to-image synthesis and image encryption.</li>
-        </ul>
-      </article>
-
-      <article class="timeline-item">
-        <div class="timeline-meta">
-          <span class="timeline-period">Mar 2015 — Aug 2019</span>
-          <span class="timeline-org">ICEPT, Iqra University · Islamabad, Pakistan</span>
-        </div>
-        <h3>AI &amp; Computer Vision Developer</h3>
-        <ul class="timeline-list">
-          <li>Developed computer vision, image processing, machine learning and NLP applications.</li>
-          <li>Worked on automated dental cavity detection and real-time object colour tracking.</li>
-          <li>Contributed to image/video cryptography and supervised text-mining research.</li>
-        </ul>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     RESEARCH
-     ============================================================ -->
-<section class="section alt" id="research">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Doctoral research</span>
-      <h2>Research &amp; innovation</h2>
-      <p>Developing intelligent methods for complex, real-world systems.</p>
-    </div>
-
-    <div class="research-card">
-      <div>
-        <span class="eyebrow">PhD Research</span>
-        <h3>Graph Representation Learning for Optimal Trajectory and Lap-Time Estimation in Autonomous Racing Cars</h3>
-        <p>
-          My doctoral research explores graph-based learning methods for estimating
-          optimal racing trajectories and lap times. The objective is to combine
-          structured track representations with learning-based approaches to
-          support efficient autonomous racing decisions.
-        </p>
-        <div class="chip-row">
-          <span class="chip">Graph Neural Networks</span>
-          <span class="chip">Trajectory Prediction</span>
-          <span class="chip">Autonomous Racing</span>
-          <span class="chip">Deep Learning</span>
-          <span class="chip">Optimal Control</span>
-        </div>
-      </div>
-
-      <div class="research-visual" aria-hidden="true">
-        <div>
-          <strong>GNN&nbsp;+&nbsp;AI</strong>
-          <small>Learning intelligent representations for autonomous systems</small>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     PROJECTS
-     ============================================================ -->
-<section class="section" id="projects">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Selected work</span>
-      <h2>Projects</h2>
-      <p>Research and engineering projects across autonomous systems, healthcare and simulation.</p>
-    </div>
-
-    <div class="projects-grid">
-
-      <article class="project-card">
-        <div class="project-thumb"><span>AI Coach</span></div>
-        <div class="project-body">
-          <h3>AI-Powered Intelligent Racing Coach</h3>
-          <p>A real-time coaching framework for racing simulators that uses high-frequency telemetry for lap analysis, anomaly detection, and speech-based driver feedback.</p>
-          <div class="tag-row">
-            <span class="tag">Python</span>
-            <span class="tag">Telemetry</span>
-            <span class="tag">Speech AI</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-thumb"><span>Xavier</span></div>
-        <div class="project-body">
-          <h3>Multimodal Medical Imaging with Eye-Tracking</h3>
-          <p>Deep-learning research combining chest X-rays, radiologist annotations and gaze data to study how clinical visual attention informs medical image analysis.</p>
-          <div class="tag-row">
-            <span class="tag">PyTorch</span>
-            <span class="tag">Medical Imaging</span>
-            <span class="tag">Eye-Tracking</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-thumb"><span>Breuca</span></div>
-        <div class="project-body">
-          <h3>VR Autonomous Racing Cars</h3>
-          <p>Deep learning and graph-based trajectory planning for autonomous racing in virtual reality, including opponent interaction and lap-time prediction.</p>
-          <div class="tag-row">
-            <span class="tag">GNNs</span>
-            <span class="tag">Unity 3D</span>
-            <span class="tag">Autonomy</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-thumb"><span>VR Anatomy</span></div>
-        <div class="project-body">
-          <h3>VR-Based Human Anatomy Studio</h3>
-          <p>Conversational AI and LLM integration inside an immersive VR anatomy environment, with speech recognition and speech synthesis for natural interaction.</p>
-          <div class="tag-row">
-            <span class="tag">LLMs</span>
-            <span class="tag">VR</span>
-            <span class="tag">Speech</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-thumb"><span>Dental CV</span></div>
-        <div class="project-body">
-          <h3>Automated Dental Cavity Detection</h3>
-          <p>Computer vision pipeline for detecting tooth cavities from dental imagery, applying image processing and supervised learning for automated screening.</p>
-          <div class="tag-row">
-            <span class="tag">OpenCV</span>
-            <span class="tag">ML</span>
-            <span class="tag">Healthcare</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-thumb"><span>NLP</span></div>
-        <div class="project-body">
-          <h3>Abusive Tweet Detection</h3>
-          <p>Supervised learning research combining content-based and contextualised features to detect abusive language on Twitter, published in Heliyon (Elsevier).</p>
-          <div class="tag-row">
-            <span class="tag">NLP</span>
-            <span class="tag">BERT</span>
-            <span class="tag">Text Mining</span>
-          </div>
-          <a href="#contact" class="link-inline">Ask about this project →</a>
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     PUBLICATIONS
-     ============================================================ -->
-<section class="section alt" id="publications">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Scientific contributions</span>
-      <h2>Publications</h2>
-      <p>Peer-reviewed articles and manuscripts currently under peer review in AI and intelligent transportation systems.</p>
-    </div>
-
-    <!-- ===== Published ===== -->
-    <div class="pub-group">
-      <div class="pub-group-head">
-        <h3>Peer-Reviewed Publications</h3>
-        <span class="count">2</span>
-      </div>
-
-      <div class="pub-list">
-
-        <article class="pub-card">
-          <div class="pub-meta">
-            <span class="pub-journal">Smart Cities · MDPI</span>
-            <span class="pub-year">2025</span>
-          </div>
-          <div>
-            <h3>A Comprehensive Literature Review on Modular Approaches to Autonomous Driving: Deep Learning for Road and Racing Scenarios</h3>
-            <div class="authors">Hussain, K., Moreira, C., Pereira, J., Jardim, S., &amp; Jorge, J. — <em>Smart Cities</em>, 8(3), 79.</div>
-          </div>
-          <a class="pub-link" href="https://doi.org/10.3390/smartcities8030079" target="_blank" rel="noopener">Read →</a>
-        </article>
-
-        <article class="pub-card">
-          <div class="pub-meta">
-            <span class="pub-journal">Heliyon · Elsevier</span>
-            <span class="pub-year">2024</span>
-          </div>
-          <div>
-            <h3>Towards Understanding the Role of Content-Based and Contextualized Features in Detecting Abuse on Twitter</h3>
-            <div class="authors">Hussain, K., Saeed, Z., Abbasi, R., Sindhu, M., Khattak, A., Arafat, S., Daud, A., &amp; Mushtaq, M. — <em>Heliyon</em>, 10(8), e29593.</div>
-          </div>
-          <a class="pub-link" href="https://doi.org/10.1016/j.heliyon.2024.e29593" target="_blank" rel="noopener">Read →</a>
-        </article>
-
-      </div>
-    </div>
-
-    <!-- ===== Under Review ===== -->
-    <div class="pub-group">
-      <div class="pub-group-head">
-        <h3>Manuscripts Under Review &amp; Revision</h3>
-        <span class="count">2</span>
-        <span class="status-tag">In progress</span>
-      </div>
-
-      <div class="pub-list">
-
-        <article class="pub-card is-review">
-          <div class="pub-meta">
-            <span class="pub-journal">IEEE T-ITS</span>
-            <span class="pub-year">Under revision</span>
-          </div>
-          <div>
-            <h3>TrackSYNs: Generative Variational Autoencoder for Realistic and Diverse Racing Track Synthesis</h3>
-            <div class="authors">Hussain, K., et al. — <em>IEEE Transactions on Intelligent Transportation Systems</em>.</div>
-            <span class="pub-status"><span class="pulse"></span>Revised manuscript submitted · Under review</span>
-          </div>
-          <span class="pub-link is-disabled is-amber" aria-label="Manuscript under revision">In revision</span>
-        </article>
-
-        <article class="pub-card is-review">
-          <div class="pub-meta">
-            <span class="pub-journal">IEEE OJITS</span>
-            <span class="pub-year">Under review</span>
-          </div>
-          <div>
-            <h3>Waypoint-Normalized Graph Neural Network for Time-Optimal Trajectory Generation in High-Speed Autonomous Racing</h3>
-            <div class="authors">Hussain, K., et al. — <em>IEEE Open Journal of Intelligent Transportation Systems</em>.</div>
-            <span class="pub-status"><span class="pulse"></span>Manuscript submitted · Under review</span>
-          </div>
-          <span class="pub-link is-disabled is-amber" aria-label="Manuscript under review">In review</span>
-        </article>
-
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ============================================================
-     AWARDS
-     ============================================================ -->
-<section class="section" id="awards">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Recognition</span>
-      <h2>Awards &amp; honours</h2>
-      <p>Scholarships, distinctions and recognition received throughout the academic journey.</p>
-    </div>
-
-    <div class="awards-grid">
-      <article class="award-card">
-        <div class="award-year">2022 — Present</div>
-        <h3>PhD Research Fellowship</h3>
-        <p>Funded research position at the University of Minho focused on graph representation learning for autonomous racing.</p>
-      </article>
-
-      <article class="award-card">
-        <div class="award-year">2017 — 2020</div>
-        <h3>MPhil Merit Scholarship</h3>
-        <p>Awarded for academic excellence during the MPhil in Computer Science at Quaid-i-Azam University.</p>
-      </article>
-
-      <article class="award-card">
-        <div class="award-year">2016</div>
-        <h3>Best Final Year Project Nominee</h3>
-        <p>Recognised for the BS thesis on automated tooth cavity detection using image processing techniques.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     EDUCATION
-     ============================================================ -->
-<section class="section alt" id="education">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Academic background</span>
-      <h2>Education</h2>
-      <p>Academic foundations in computer science, artificial intelligence and informatics.</p>
-    </div>
-
-    <div class="edu-grid">
-      <article class="edu-card">
-        <div class="edu-period">Feb 2022 — Present</div>
-        <h3>PhD in Informatics</h3>
-        <div class="edu-institution">University of Minho · Braga, Portugal</div>
-        <div class="edu-thesis"><strong>Research focus:</strong> autonomous racing and graph representation learning.</div>
-      </article>
-
-      <article class="edu-card">
-        <div class="edu-period">Sep 2017 — Jul 2020</div>
-        <h3>MPhil in Computer Science</h3>
-        <div class="edu-institution">Quaid-i-Azam University · Islamabad, Pakistan</div>
-        <div class="edu-thesis"><strong>Thesis:</strong> Abusive Tweet Detection using Supervised Learning with Contextual Features.</div>
-      </article>
-
-      <article class="edu-card">
-        <div class="edu-period">Nov 2012 — Sep 2016</div>
-        <h3>BS in Computer Science</h3>
-        <div class="edu-institution">Iqra University · Islamabad, Pakistan</div>
-        <div class="edu-thesis"><strong>Thesis:</strong> Tooth Cavity Detection using Image Processing Techniques.</div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     EXTRAS
-     ============================================================ -->
-<section class="section" id="extras">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Further development</span>
-      <h2>Certifications &amp; languages</h2>
-    </div>
-
-    <div class="extras-grid">
-      <div class="extra-card">
-        <h3>Certifications</h3>
-        <ul class="extra-list">
-          <li>Fine-Tune BERT for Text Classification with TensorFlow — Coursera</li>
-          <li>Learning XAI: Explainable Artificial Intelligence — LinkedIn Learning</li>
-          <li>Artificial Intelligence Foundations: Thinking Machines — LinkedIn Learning</li>
-        </ul>
-      </div>
-
-      <div class="extra-card">
-        <h3>Languages</h3>
-        <div class="lang-row"><strong>English</strong><span>Advanced reading &amp; listening; upper-intermediate speaking &amp; writing</span></div>
-        <div class="lang-row"><strong>Urdu</strong><span>Native proficiency</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     CONTACT
-     ============================================================ -->
-<section class="contact-section" id="contact">
-  <div class="container">
-    <div class="contact-inner">
-      <span class="eyebrow">Get in touch</span>
-      <h2>Let&rsquo;s build something intelligent together.</h2>
-      <p>
-        Interested in AI research, machine learning, computer vision or
-        collaborative opportunities? I would be glad to connect.
-      </p>
-      <div class="contact-actions">
-        <a href="mailto:kh.116179@gmail.com" class="btn btn-primary">Email me</a>
-        <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/" class="btn btn-ghost" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://github.com/kamal786-khp" class="btn btn-ghost" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="assets/Kamal-Hussain-CV.pdf" class="btn btn-ghost" target="_blank" rel="noopener">CV ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<!-- ============================================================
-     FOOTER
-     ============================================================ -->
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="mark">KH</span>
-        <span>&copy; <span id="year"></span> Kamal Hussain · All rights reserved</span>
-      </div>
-      <div class="footer-meta">
-        <span>AI Researcher · Machine Learning Engineer · Portugal</span>
-        <span class="updated-pill">Last updated December 2026</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script>
-  /* ---------- Year ---------- */
-  document.getElementById('year').textContent = new Date().getFullYear();
-
-  /* ---------- Mobile nav ---------- */
-  const toggle = document.getElementById('navToggle');
-  const menu   = document.getElementById('navMenu');
-
-  function closeMenu() {
-    menu.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-
-  toggle.addEventListener('click', () => {
-    const open = menu.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-
-  menu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target) && !toggle.contains(e.target)) closeMenu();
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeMenu();
-  });
-
-  /* ---------- Reveal on scroll ---------- */
-  const revealEls = document.querySelectorAll('.section, .hero-grid, .hero-stats');
-  revealEls.forEach(el => el.classList.add('reveal'));
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach(el => io.observe(el));
-  } else {
-    revealEls.forEach(el => el.classList.add('in'));
-  }
-</script>
-
-</body>
-</html>
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import Dataset, DataLoader
+from scipy.interpolate import splprep, splev
+from scipy.ndimage import gaussian_filter1d, gaussian_filter
+from shapely.geometry import LineString
+import glob, os
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+import seaborn as sns
+import pandas as pd
+import random, pickle, warnings
+warnings.filterwarnings('ignore')
+
+# ---- cache schema version (bumped: raw vs accepted split) ----
+AUDIT_SCHEMA_VERSION = "v2_5stage_fix2_raw_vs_accepted"
+
+# ---- seeds ----
+def set_seed(seed=42):
+    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+set_seed(42)
+
+# ---- params ----
+T = 500
+LATENT_DIM = 2
+W_MIN = 3.0
+K_MAX = 0.25
+TARGET_TRACKS = 1000
+MAX_ATTEMPTS = 4000
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+DATA_FOLDER = "tracks"
+MODEL_SAVE_DIR = "track_vae_models"
+RESULTS_DIR = "track_gen_results"
+os.makedirs(MODEL_SAVE_DIR, exist_ok=True)
+os.makedirs(RESULTS_DIR, exist_ok=True)
+
+# ============================================================
+# GEOMETRY
+# ============================================================
+def resample_track(track, T=T):
+    if track.shape[1] < 4:
+        p = np.zeros((track.shape[0], 4)); p[:, :track.shape[1]] = track
+        track = p
+    x, y, wl, wr = track[:, 0], track[:, 1], track[:, 2], track[:, 3]
+    if len(x) < 10:
+        t0 = np.linspace(0, 1, len(x)); t1 = np.linspace(0, 1, T)
+        return np.column_stack([np.interp(t1, t0, x), np.interp(t1, t0, y),
+                                np.interp(t1, t0, wl), np.interp(t1, t0, wr)])
+    try:
+        x = x + np.random.normal(0, 1e-6, len(x))
+        y = y + np.random.normal(0, 1e-6, len(y))
+        tck, u = splprep([x, y], s=len(x) * 0.01, k=3)
+        u1 = np.linspace(0, 1, T)
+        xn, yn = splev(u1, tck)
+        return np.column_stack([xn, yn, np.interp(u1, u, wl), np.interp(u1, u, wr)])
+    except Exception:
+        t0 = np.linspace(0, 1, len(x)); t1 = np.linspace(0, 1, T)
+        return np.column_stack([np.interp(t1, t0, x), np.interp(t1, t0, y),
+                                np.interp(t1, t0, wl), np.interp(t1, t0, wr)])
+
+def compute_curvature(x, y):
+    dx  = np.gradient(x);  dy  = np.gradient(y)
+    ddx = np.gradient(dx); ddy = np.gradient(dy)
+    den = (dx**2 + dy**2) ** 1.5 + 1e-8
+    return np.abs(dx * ddy - dy * ddx) / den
+
+def enforce_min_width(track, w_min=W_MIN):
+    track = track.copy()
+    track[:, 2] = gaussian_filter1d(np.maximum(track[:, 2], w_min), sigma=2)
+    track[:, 3] = gaussian_filter1d(np.maximum(track[:, 3], w_min), sigma=2)
+    return track
+
+def enforce_max_curvature(track, kappa_max=K_MAX):
+    track = track.copy()
+    x = track[:, 0].copy(); y = track[:, 1].copy()
+    if compute_curvature(x, y).max() <= kappa_max:
+        return track
+    for s in [1, 2, 3]:
+        x = gaussian_filter1d(x, sigma=s); y = gaussian_filter1d(y, sigma=s)
+        if compute_curvature(x, y).max() <= kappa_max: break
+    track[:, 0] = x; track[:, 1] = y
+    return track
+
+def apply_constraints(track, use_width=True, use_curvature=True):
+    t = track.copy()
+    if use_curvature: t = enforce_max_curvature(t)
+    if use_width:     t = enforce_min_width(t)
+    return t
+
+def center_to_boundaries(track):
+    x, y, wl, wr = track[:, 0], track[:, 1], track[:, 2], track[:, 3]
+    dx, dy = np.gradient(x), np.gradient(y)
+    n = np.sqrt(dx**2 + dy**2 + 1e-8)
+    nx, ny = -dy / n, dx / n
+    return (np.column_stack([x + wl * nx, y + wl * ny]),
+            np.column_stack([x - wr * nx, y - wr * ny]))
+
+def has_self_intersection(track):
+    try:
+        L, R = center_to_boundaries(track)
+        ll, rr = LineString(L), LineString(R)
+        return (not ll.is_simple) or (not rr.is_simple) or ll.crosses(rr)
+    except Exception:
+        return True
+
+def is_unique(new_track, existing, threshold=5.0):
+    if not existing: return True
+    nc = new_track[:, :2]; ncen = nc.mean(0)
+    for ex in existing:
+        ec = ex[:, :2]; ecen = ec.mean(0)
+        if np.linalg.norm(ncen - ecen) < threshold:
+            n = min(50, len(nc), len(ec))
+            iN = np.linspace(0, len(nc) - 1, n, dtype=int)
+            iE = np.linspace(0, len(ec) - 1, n, dtype=int)
+            if np.mean(np.linalg.norm(nc[iN] - ec[iE], axis=1)) < threshold:
+                return False
+    return True
+
+def is_valid_track(track):
+    if track is None or len(track) < 10: return False
+    if np.min(track[:, 2]) < W_MIN or np.min(track[:, 3]) < W_MIN: return False
+    if np.max(compute_curvature(track[:, 0], track[:, 1])) > K_MAX:  return False
+    if has_self_intersection(track): return False
+    return True
+
+# ============================================================
+# DATA
+# ============================================================
+print("Loading tracks...")
+all_tracks = []
+for f in glob.glob(os.path.join(DATA_FOLDER, "*.csv")):
+    try:
+        tr = np.loadtxt(f, delimiter=',')
+        if tr.ndim < 2 or tr.shape[0] < 20: continue
+        if tr.shape[1] == 2: tr = np.column_stack([tr, np.ones((len(tr), 2)) * 3.0])
+        elif tr.shape[1] == 3: tr = np.column_stack([tr, np.ones(len(tr)) * 3.0])
+        rr = resample_track(tr, T)
+        if rr is not None: all_tracks.append(apply_constraints(rr))
+    except Exception as e:
+        print(f"  skip {f}: {e}")
+
+if not all_tracks:
+    print("No CSVs - using 20 synthetic ovals.")
+    for _ in range(20):
+        t = np.linspace(0, 2*np.pi, T)
+        all_tracks.append(np.column_stack([50*np.cos(t), 30*np.sin(t),
+                                           np.ones(T)*3.0, np.ones(T)*3.0]))
+
+A = np.array(all_tracks)
+mean = A.reshape(-1, 4).mean(0)
+std  = A.reshape(-1, 4).std(0) + 1e-6
+def normalize(t):   return (t - mean) / std
+def denormalize(t): return t * std + mean
+
+# ============================================================
+# VAE
+# ============================================================
+class TrackDataset(Dataset):
+    def __init__(self, tracks):
+        self.tracks = torch.tensor(np.array([normalize(t) for t in tracks]),
+                                   dtype=torch.float32)
+    def __len__(self): return len(self.tracks)
+    def __getitem__(self, i): return self.tracks[i].reshape(-1)
+
+class TrackVAE(nn.Module):
+    def __init__(self, latent_dim):
+        super().__init__()
+        D = T * 4
+        self.encoder = nn.Sequential(
+            nn.Linear(D, 512), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(512, 256), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(256, 128), nn.ReLU())
+        self.fc_mu = nn.Linear(128, latent_dim)
+        self.fc_logvar = nn.Linear(128, latent_dim)
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 128), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(128, 256), nn.ReLU(), nn.Dropout(0.2),
+            nn.Linear(256, 512), nn.ReLU(),
+            nn.Linear(512, D))
+        self.latent_dim = latent_dim
+    def encode(self, x):
+        h = self.encoder(x)
+        return self.fc_mu(h), self.fc_logvar(h)
+    def reparameterize(self, mu, lv):
+        return mu + torch.randn_like(torch.exp(0.5 * lv)) * torch.exp(0.5 * lv)
+    def decode(self, z): return self.decoder(z)
+    def forward(self, x):
+        mu, lv = self.encode(x)
+        return self.decode(self.reparameterize(mu, lv)), mu, lv
+
+def train_or_load_vae(latent_dim, epochs=500, force=False):
+    mp = os.path.join(MODEL_SAVE_DIR, f"vae_latent{latent_dim}.pth")
+    hp = os.path.join(MODEL_SAVE_DIR, f"vae_latent{latent_dim}_history.pkl")
+    if not force and os.path.exists(mp) and os.path.exists(hp):
+        print(f"Loading pre-trained VAE latent_dim={latent_dim}...")
+        m = TrackVAE(latent_dim).to(DEVICE)
+        m.load_state_dict(torch.load(mp, map_location=DEVICE))
+        with open(hp, 'rb') as f: h = pickle.load(f)
+        return m.eval(), h
+
+    print(f"Training VAE latent_dim={latent_dim}...")
+    loader = DataLoader(TrackDataset(all_tracks), batch_size=32, shuffle=True)
+    m = TrackVAE(latent_dim).to(DEVICE)
+    opt = optim.Adam(m.parameters(), lr=1e-3)
+    h = {'epochs': [], 'loss': [], 'recon_loss': [], 'kl_loss': []}
+    m.train()
+    for ep in range(epochs):
+        tl = trl = tkl = 0.0
+        for b in loader:
+            b = b.to(DEVICE)
+            rec, mu, lv = m(b)
+            rl = nn.functional.mse_loss(rec, b)
+            kl = -0.5 * torch.mean(1 + lv - mu.pow(2) - lv.exp())
+            loss = rl + 0.001 * kl
+            opt.zero_grad(); loss.backward()
+            torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step()
+            tl += loss.item(); trl += rl.item(); tkl += kl.item()
+        h['epochs'].append(ep + 1)
+        h['loss'].append(tl / len(loader))
+        h['recon_loss'].append(trl / len(loader))
+        h['kl_loss'].append(tkl / len(loader))
+        if (ep + 1) % 50 == 0:
+            print(f"  epoch {ep+1}/{epochs}  loss={h['loss'][-1]:.4f}")
+    torch.save(m.state_dict(), mp)
+    with open(hp, 'wb') as f: pickle.dump(h, f)
+    return m.eval(), h
+
+# ============================================================
+# BASELINES
+# ============================================================
+class ProceduralSplineGenerator:
+    def generate_dataset(self, n_tracks, max_attempts):
+        tracks, att = [], 0
+        viol = {'intersection': 0, 'curvature': 0, 'width': 0}
+        while len(tracks) < n_tracks and att < max_attempts:
+            att += 1
+            ang = np.linspace(0, 2*np.pi, 12, endpoint=False)
+            r = 50 + np.random.uniform(-20, 20, 12) + np.random.normal(0, 5, 12)
+            xc, yc = r*np.cos(ang), r*np.sin(ang)
+            try:
+                tck, _ = splprep([np.append(xc, xc[0]), np.append(yc, yc[0])], s=1.2, per=1)
+                x, y = splev(np.linspace(0, 1, T), tck)
+            except Exception: continue
+            wl = gaussian_filter1d(np.maximum(np.ones(T)*W_MIN + np.random.uniform(0, 5, T), W_MIN), sigma=3)
+            wr = gaussian_filter1d(np.maximum(np.ones(T)*W_MIN + np.random.uniform(0, 5, T), W_MIN), sigma=3)
+            tr = np.column_stack([x, y, wl, wr])
+            if compute_curvature(x, y).max() > K_MAX: viol['curvature'] += 1
+            if has_self_intersection(tr): viol['intersection'] += 1; continue
+            if is_valid_track(apply_constraints(tr)): tracks.append(tr)
+        return tracks, att, viol
+
+class TrackGANGenerator:
+    def __init__(self, apply_constraints=False):
+        self.apply_constraints = apply_constraints
+        self.gen = nn.Sequential(
+            nn.Linear(32, 256), nn.ReLU(), nn.LayerNorm(256),
+            nn.Linear(256, 512), nn.ReLU(), nn.LayerNorm(512),
+            nn.Linear(512, T*4), nn.Tanh()).to(DEVICE)
+    def train(self, real_tracks, epochs=50):
+        self.gen.train()
+        opt = optim.Adam(self.gen.parameters(), lr=2e-4, betas=(0.5, 0.999))
+        data = torch.FloatTensor(
+            np.array([normalize(t) for t in real_tracks]).reshape(len(real_tracks), -1)).to(DEVICE)
+        loader = DataLoader(torch.utils.data.TensorDataset(data), batch_size=32, shuffle=True)
+        for _ in range(epochs):
+            for (b,) in loader:
+                opt.zero_grad()
+                z = torch.randn(b.size(0), 32).to(DEVICE)
+                loss = nn.functional.mse_loss(self.gen(z), b)
+                loss.backward(); opt.step()
+        self.gen.eval(); return self
+    def generate_dataset(self, n_tracks, max_attempts):
+        tracks, att = [], 0
+        viol = {'intersection': 0, 'curvature': 0, 'width': 0}
+        with torch.no_grad():
+            while len(tracks) < n_tracks and att < max_attempts:
+                att += 1
+                tr = denormalize(self.gen(torch.randn(1, 32).to(DEVICE)).cpu().numpy()[0].reshape(T, 4))
+                tr = np.clip(tr, -100, 100)
+                if compute_curvature(tr[:, 0], tr[:, 1]).max() > K_MAX: viol['curvature'] += 1
+                if tr[:, 2].min() < W_MIN or tr[:, 3].min() < W_MIN: viol['width'] += 1
+                if has_self_intersection(tr): viol['intersection'] += 1; continue
+                if self.apply_constraints:
+                    tr = apply_constraints(tr)
+                    if not is_valid_track(tr): continue
+                if is_valid_track(tr): tracks.append(tr)
+        return tracks, att, viol
+
+# ============================================================
+# METRICS
+# ============================================================
+def compute_paper_metrics(tracks, denominator_population=None, model=None):
+    m = {}
+    G = len(denominator_population) if denominator_population is not None else len(tracks)
+    V = sum(1 for t in tracks if is_valid_track(t))
+    m['validity_rate'] = (V / G) if G else 0.0
+
+    kmax, kmean, wmin, wmean = [], [], [], []
+    for t in tracks:
+        if is_valid_track(t):
+            k = compute_curvature(t[:, 0], t[:, 1])
+            kmax.append(np.max(k)); kmean.append(np.mean(k))
+            wmin.append(np.min(np.minimum(t[:, 2], t[:, 3])))
+            wmean.append(np.mean(t[:, 2] + t[:, 3]) / 2)
+    m.update({
+        'curvature_max_mean':  float(np.mean(kmax))  if kmax  else 0.0,
+        'curvature_max_std':   float(np.std(kmax))   if kmax  else 0.0,
+        'curvature_mean_mean': float(np.mean(kmean)) if kmean else 0.0,
+        'curvature_mean_std':  float(np.std(kmean))  if kmean else 0.0,
+        'width_min_mean':      float(np.mean(wmin))  if wmin  else 0.0,
+        'width_min_std':       float(np.std(wmin))   if wmin  else 0.0,
+        'width_mean_mean':     float(np.mean(wmean)) if wmean else 0.0,
+        'width_mean_std':      float(np.std(wmean))  if wmean else 0.0,
+        'intersection_rate':   sum(1 for t in tracks if has_self_intersection(t)) / G if G else 0.0,
+        'diversity': 0.0, 'latent_variance': 0.0,
+    })
+    valid = [t for t in tracks if is_valid_track(t)]
+    N = len(valid)
+    if N >= 2:
+        d = []
+        for i in range(N):
+            for j in range(i+1, N):
+                d.append(np.mean(np.sqrt(np.sum((valid[i][:, :2] - valid[j][:, :2])**2, axis=1))))
+        m['diversity'] = (2 / (N * (N - 1))) * float(np.sum(d))
+    if model is not None:
+        with torch.no_grad():
+            z = torch.randn(1000, model.latent_dim).to(DEVICE).cpu().numpy()
+            m['latent_variance'] = float(np.mean(np.sum((z - z.mean(0))**2, axis=1)))
+    return m
+
+# ============================================================
+# AUDIT  (v2 schema: raw vs accepted populations separated)
+# ============================================================
+STAGES = ["raw_decoded", "after_geom_correction", "after_intersection_check",
+          "after_uniqueness", "accepted"]
+
+def audit_generation_experiment(exp_id, model, use_width=True, use_curvature=True,
+                                use_uniqueness=True, latent_dim=None):
+    if latent_dim is None:
+        latent_dim = getattr(model, 'latent_dim', LATENT_DIM)
+
+    cache = os.path.join(RESULTS_DIR, f"audit_{exp_id}_{AUDIT_SCHEMA_VERSION}.pkl")
+    if os.path.exists(cache):
+        try:
+            with open(cache, 'rb') as f: cached = pickle.load(f)
+            req = {'validity_raw_%', 'validity_accepted_%', 'yield_%',
+                   'intersection_raw_%', 'intersection_accepted_%',
+                   'curv_viol_raw_%', 'curv_viol_accepted_%',
+                   'width_viol_raw_%', 'width_viol_accepted_%',
+                   'stages', 'tracks', 'population_note'}
+            if req.issubset(cached.keys()):
+                print(f"  Testing: {exp_id} (cache {AUDIT_SCHEMA_VERSION})")
+                return cached
+            print(f"  Testing: {exp_id} (stale cache, regen)")
+            os.remove(cache)
+        except Exception as e:
+            print(f"  Testing: {exp_id} (unreadable cache: {e}, regen)")
+            try: os.remove(cache)
+            except Exception: pass
+
+    print(f"  Testing: {exp_id} (latent_dim={latent_dim})")
+    set_seed(42 + hash(exp_id) % 1000)
+    stage = {s: {"n": 0, "curv_viol": 0, "width_viol": 0,
+                 "intersect": 0, "unique_viol": 0, "valid": 0} for s in STAGES}
+    final_tracks, attempts = [], 0
+
+    if isinstance(model, (ProceduralSplineGenerator, TrackGANGenerator)):
+        tracks, attempts, viol = model.generate_dataset(TARGET_TRACKS, MAX_ATTEMPTS)
+        final_tracks = tracks
+        n_raw = max(attempts, 1)
+        n_valid = sum(1 for t in tracks if is_valid_track(t))
+        # populate raw counters (attempts = raw samples tried)
+        stage["raw_decoded"]["n"]         = n_raw
+        stage["raw_decoded"]["valid"]     = n_valid
+        stage["raw_decoded"]["intersect"] = viol.get('intersection', 0)
+        stage["raw_decoded"]["curv_viol"] = viol.get('curvature', 0)
+        stage["raw_decoded"]["width_viol"] = viol.get('width', 0)
+        # baselines do their own filtering internally; represent accepted
+        stage["after_geom_correction"]["n"]     = n_raw
+        stage["after_geom_correction"]["valid"] = n_valid
+        stage["after_intersection_check"]["n"]     = len(tracks)
+        stage["after_intersection_check"]["valid"] = n_valid
+        stage["after_uniqueness"]["n"]     = len(tracks)
+        stage["after_uniqueness"]["valid"] = n_valid
+        stage["accepted"]["n"]     = len(tracks)
+        stage["accepted"]["valid"] = n_valid
+    else:
+        model.eval()
+        with torch.no_grad():
+            while len(final_tracks) < TARGET_TRACKS and attempts < MAX_ATTEMPTS:
+                attempts += 1
+                samples = np.clip(
+                    model.decode(torch.randn(20, latent_dim).to(DEVICE)).cpu().numpy().reshape(-1, T, 4),
+                    -3, 3)
+                for i in range(samples.shape[0]):
+                    if len(final_tracks) >= TARGET_TRACKS: break
+                    tr = denormalize(samples[i])
+                    if np.any(~np.isfinite(tr)): continue
+
+                    # ---- STAGE 1: RAW ----
+                    stage["raw_decoded"]["n"] += 1
+                    k = compute_curvature(tr[:, 0], tr[:, 1])
+                    if k.max() > K_MAX: stage["raw_decoded"]["curv_viol"] += 1
+                    if tr[:, 2].min() < W_MIN or tr[:, 3].min() < W_MIN:
+                        stage["raw_decoded"]["width_viol"] += 1
+                    if has_self_intersection(tr):
+                        stage["raw_decoded"]["intersect"] += 1
+                    if is_valid_track(tr):
+                        stage["raw_decoded"]["valid"] += 1
+
+                    # ---- STAGE 2: GEOM CORRECTION ----
+                    trc = apply_constraints(tr, use_width, use_curvature)
+                    stage["after_geom_correction"]["n"] += 1
+                    kc = compute_curvature(trc[:, 0], trc[:, 1])
+                    if kc.max() > K_MAX:
+                        stage["after_geom_correction"]["curv_viol"] += 1
+                    if trc[:, 2].min() < W_MIN or trc[:, 3].min() < W_MIN:
+                        stage["after_geom_correction"]["width_viol"] += 1
+                    if has_self_intersection(trc):
+                        stage["after_geom_correction"]["intersect"] += 1
+                    if is_valid_track(trc):
+                        stage["after_geom_correction"]["valid"] += 1
+
+                    # ---- STAGE 3: INTERSECTION CHECK ----
+                    stage["after_intersection_check"]["n"] += 1
+                    if has_self_intersection(trc):
+                        stage["after_intersection_check"]["intersect"] += 1
+                        continue
+                    if is_valid_track(trc):
+                        stage["after_intersection_check"]["valid"] += 1
+
+                    # ---- STAGE 4: UNIQUENESS ----
+                    stage["after_uniqueness"]["n"] += 1
+                    if use_uniqueness and not is_unique(trc, final_tracks):
+                        stage["after_uniqueness"]["unique_viol"] += 1
+                        continue
+                    if is_valid_track(trc):
+                        stage["after_uniqueness"]["valid"] += 1
+
+                    # ---- STAGE 5: ACCEPTED ----
+                    stage["accepted"]["n"] += 1
+                    if is_valid_track(trc): stage["accepted"]["valid"] += 1
+                    final_tracks.append(trc.copy())
+
+    def rate(a, b): return (a / b * 100.0) if b else 0.0
+    raw_n = stage["raw_decoded"]["n"]
+    acc_n = stage["accepted"]["n"]
+
+    # helpers on the accepted list
+    acc_intersect = sum(1 for t in final_tracks if has_self_intersection(t))
+    acc_curv_viol = sum(
+        1 for t in final_tracks
+        if compute_curvature(t[:, 0], t[:, 1]).max() > K_MAX)
+    acc_width_viol = sum(
+        1 for t in final_tracks
+        if min(t[:, 2].min(), t[:, 3].min()) < W_MIN)
+
+    audit = {
+        "exp_id": exp_id, "attempts": attempts, "stages": stage,
+        "latent_dim": latent_dim,
+        "population_note": ("unconstrained"
+                            if not (use_width or use_curvature)
+                            else "constrained"),
+
+        # ---- RAW population (denominator = raw decoded samples) ----
+        "validity_raw_%":      rate(stage["raw_decoded"]["valid"],     raw_n),
+        "intersection_raw_%":  rate(stage["raw_decoded"]["intersect"], raw_n),
+        "curv_viol_raw_%":     rate(stage["raw_decoded"]["curv_viol"], raw_n),
+        "width_viol_raw_%":    rate(stage["raw_decoded"]["width_viol"], raw_n),
+
+        # ---- ACCEPTED population (denominator = accepted tracks) ----
+        "validity_accepted_%":      rate(stage["accepted"]["valid"], acc_n),
+        "intersection_accepted_%":  rate(acc_intersect, acc_n),
+        "curv_viol_accepted_%":     rate(acc_curv_viol, acc_n),
+        "width_viol_accepted_%":    rate(acc_width_viol, acc_n),
+
+        # ---- YIELD = accepted / raw ----
+        "yield_%": rate(acc_n, raw_n),
+
+        "tracks": final_tracks,
+    }
+
+    # ---- sanity checks ----
+    assert 0 <= audit['validity_raw_%'] <= 100, (exp_id, audit['validity_raw_%'])
+    assert 0 <= audit['yield_%'] <= 100, (exp_id, audit['yield_%'])
+    assert audit['validity_accepted_%'] + 1e-6 >= audit['validity_raw_%'], \
+        (exp_id, audit['validity_accepted_%'], audit['validity_raw_%'])
+
+    with open(cache, 'wb') as f: pickle.dump(audit, f)
+    return audit
+
+# ============================================================
+# RUN
+# ============================================================
+print("\n" + "=" * 80 + "\nTRAINING VAE MODELS\n" + "=" * 80)
+models, histories = {}, {}
+for L in [2, 4, 8, 16]:
+    models[L], histories[L] = train_or_load_vae(L, epochs=100, force=False)
+
+print("\n" + "=" * 80 + "\nRUNNING AUDIT EXPERIMENTS\n" + "=" * 80)
+configs = [
+    ('unconstrained_vae', models[2],  False, False, False, 2),
+    ('no_width',          models[2],  False, True,  True,  2),
+    ('no_curvature',      models[2],  True,  False, True,  2),
+    ('no_uniqueness',     models[2],  True,  True,  False, 2),
+    ('full_tracksyns',    models[2],  True,  True,  True,  2),
+    ('latent_2',          models[2],  True,  True,  True,  2),
+    ('latent_4',          models[4],  True,  True,  True,  4),
+    ('latent_8',          models[8],  True,  True,  True,  8),
+    ('latent_16',         models[16], True,  True,  True,  16),
+]
+audit_results = {n: audit_generation_experiment(n, m, w, c, u, latent_dim=ld)
+                 for n, m, w, c, u, ld in configs}
+
+print("  Testing baselines ...")
+proc = ProceduralSplineGenerator()
+gan_nc = TrackGANGenerator(apply_constraints=False).train(all_tracks, epochs=20)
+gan_wc = TrackGANGenerator(apply_constraints=True ).train(all_tracks, epochs=20)
+audit_results['procedural']     = audit_generation_experiment('procedural', proc)
+audit_results['gan_no_const']   = audit_generation_experiment('gan_no_const', gan_nc)
+audit_results['gan_with_const'] = audit_generation_experiment('gan_with_const', gan_wc)
+
+full_tracks = audit_results['full_tracksyns']['tracks']
+print(f"\nFull model accepted {len(full_tracks)} tracks.")
+
+# ============================================================
+# FIGURE III — sample tracks
+# ============================================================
+fig, axes = plt.subplots(2, 4, figsize=(10, 8))
+fig.suptitle('Samples of Racetracks Generated by TrackSYNs',
+             fontsize=16, fontweight='bold')
+for i, ax in enumerate(axes.flat):
+    if i < len(full_tracks):
+        t = full_tracks[i]; l, r = center_to_boundaries(t)
+        ax.plot(t[:, 0], t[:, 1], 'r-', lw=1.5, label='Centerline')
+        ax.plot(l[:, 0], l[:, 1], 'b-', lw=1.0, alpha=0.7)
+        ax.plot(r[:, 0], r[:, 1], 'g-', lw=1.0, alpha=0.7)
+        k = np.max(compute_curvature(t[:, 0], t[:, 1]))
+        w = np.min(np.minimum(t[:, 2], t[:, 3]))
+        ax.set_title(f"Track #{i+1}\n" + r"$k_{\max}$" + f"={k:.3f}\n"
+                     + r"$w_{\min}$" + f"={w:.1f}m", fontsize=10)
+        ax.set_aspect('equal'); ax.grid(True, alpha=0.3)
+        if i == 0: ax.legend(loc='upper right', fontsize=8)
+    else:
+        ax.axis('off')
+plt.tight_layout()
+plt.savefig(os.path.join(RESULTS_DIR, "sample_tracks.png"),
+            dpi=300, bbox_inches='tight'); plt.close()
+print("  Saved sample_tracks.png")
+
+# ============================================================
+# FIGURE IV — combined spatial analysis (commented-out block from before,
+# re-enabled for completeness)
+# ============================================================
+fig = plt.figure(figsize=(16, 15))
+fig.suptitle('Comprehensive Track Analysis - Centerline & Boundaries Combined',
+             fontsize=20, fontweight='bold', y=0.98)
+gs = fig.add_gridspec(2, 2, hspace=0.28, wspace=0.28)
+
+if len(full_tracks) > 0:
+    centers = np.vstack([t[:, :2] for t in full_tracks[:200]])
+    bounds  = np.vstack([np.vstack(center_to_boundaries(t)) for t in full_tracks[:200]])
+
+    xmin = min(centers[:,0].min(), bounds[:,0].min()); xmax = max(centers[:,0].max(), bounds[:,0].max())
+    ymin = min(centers[:,1].min(), bounds[:,1].min()); ymax = max(centers[:,1].max(), bounds[:,1].max())
+    pad_x, pad_y = 0.05*(xmax-xmin), 0.05*(ymax-ymin)
+    xmin -= pad_x; xmax += pad_x; ymin -= pad_y; ymax += pad_y
+
+    NB = 256
+    xe = np.linspace(xmin, xmax, NB+1)
+    ye = np.linspace(ymin, ymax, NB+1)
+
+    Hc, _, _ = np.histogram2d(centers[:,0], centers[:,1], bins=(xe, ye))
+    Hb, _, _ = np.histogram2d(bounds[:,0],  bounds[:,1],  bins=(xe, ye))
+    Hc = gaussian_filter(Hc, sigma=4.0)
+    Hb = gaussian_filter(Hb, sigma=4.0)
+    Hc = 100.0 * Hc / (Hc.max() + 1e-12)
+    Hb = 100.0 * Hb / (Hb.max() + 1e-12)
+    Hab = 0.5 * (Hc + Hb)
+    Hab = 100.0 * Hab / (Hab.max() + 1e-12)
+
+    def _heat(ax, Z, cmap, title, cbar_label):
+        im = ax.imshow(Z.T, origin='lower',
+                       extent=[xe[0], xe[-1], ye[0], ye[-1]],
+                       cmap=cmap, vmin=0, vmax=100,
+                       interpolation='bilinear', aspect='equal')
+        cs = ax.contour(xe[:-1], ye[:-1], Z.T,
+                        levels=[20, 40, 60, 80],
+                        colors='k', linewidths=0.6, alpha=0.55)
+        ax.clabel(cs, inline=True, fontsize=7, fmt='%d%%')
+        cbar = fig.colorbar(im, ax=ax, shrink=0.92, pad=0.02)
+        cbar.set_label(cbar_label, fontsize=11)
+        cbar.set_ticks([0, 20, 40, 60, 80, 100])
+        ax.set_title(title, fontsize=15, fontweight='bold')
+        ax.set_xlabel('X (meters)', fontsize=11)
+        ax.set_ylabel('Y (meters)', fontsize=11)
+        ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
+
+    ax = fig.add_subplot(gs[0, 0])
+    _heat(ax, Hc, 'Reds', 'Centerline Density', 'Density (%)')
+
+    ax = fig.add_subplot(gs[0, 1])
+    _heat(ax, Hb, 'Greens', 'Boundary Density', 'Density (%)')
+
+    ax = fig.add_subplot(gs[1, 0])
+    ax.set_facecolor('black')
+    for i in range(min(20, len(full_tracks))):
+        t = full_tracks[i]; l, r = center_to_boundaries(t)
+        ax.plot(t[:, 0], t[:, 1], color='red',  alpha=0.55, lw=1.4)
+        ax.plot(l[:, 0], l[:, 1], color='lime', alpha=0.35, lw=0.7)
+        ax.plot(r[:, 0], r[:, 1], color='lime', alpha=0.35, lw=0.7)
+    ax.set_title('Combined RGB Overlay\n(Red: Centerline, Green: Boundaries)',
+                 fontsize=15, fontweight='bold')
+    ax.set_xlabel('X (meters)', fontsize=11); ax.set_ylabel('Y (meters)', fontsize=11)
+    ax.set_aspect('equal'); ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[
+        Line2D([0],[0], color='red',  lw=3, label='Centerline Only'),
+        Line2D([0],[0], color='lime', lw=3, label='Boundaries Only'),
+        Line2D([0],[0], color='yellow', lw=3, label='Overlap Area'),
+    ], loc='upper right', fontsize=10, facecolor='white', framealpha=0.9)
+
+    ax = fig.add_subplot(gs[1, 1])
+    im = ax.imshow(Hab.T, origin='lower',
+                   extent=[xe[0], xe[-1], ye[0], ye[-1]],
+                   cmap='coolwarm', vmin=0, vmax=100,
+                   alpha=0.7, interpolation='bilinear', aspect='equal')
+    cbar = fig.colorbar(im, ax=ax, shrink=0.92, pad=0.02)
+    cbar.set_label('Average Density (%)', fontsize=11)
+    cbar.set_ticks([0, 20, 40, 60, 80, 100])
+
+    cs = ax.contour(xe[:-1], ye[:-1], Hab.T,
+                    levels=[20, 40, 60, 80], colors='k',
+                    linewidths=0.6, alpha=0.55)
+    ax.clabel(cs, inline=True, fontsize=7, fmt='%d%%')
+
+    for i in range(min(10, len(full_tracks))):
+        t = full_tracks[i]; l, r = center_to_boundaries(t)
+        ax.plot(t[:, 0], t[:, 1], color='red',  lw=1.1)
+        ax.plot(l[:, 0], l[:, 1], color='green', lw=0.8, ls='--')
+        ax.plot(r[:, 0], r[:, 1], color='green', lw=0.8, ls='--')
+
+    ax.set_title('Contour Overlay\n(Solid: Centerline, Dashed: Boundaries)',
+                 fontsize=15, fontweight='bold')
+    ax.set_xlabel('X (meters)', fontsize=11); ax.set_ylabel('Y (meters)', fontsize=11)
+    ax.set_aspect('equal'); ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
+else:
+    for i in range(4):
+        ax = fig.add_subplot(gs[i // 2, i % 2])
+        ax.text(0.5, 0.5, 'No valid tracks', ha='center', va='center')
+
+plt.savefig(os.path.join(RESULTS_DIR, "04_overlay_heatmap.png"),
+            dpi=300, bbox_inches='tight', facecolor='white')
+plt.close()
+print("  Saved 04_overlay_heatmap.png")
+
+# ============================================================
+# FIGURE V — statistical analysis of generated tracks
+# ============================================================
+plt.style.use('seaborn-v0_8-darkgrid')
+fig, axes = plt.subplots(2, 3, figsize=(16, 10))
+fig.suptitle('Generated Tracks Statistical Analysis',
+             fontsize=16, fontweight='bold')
+
+if len(full_tracks) > 0:
+    widths, curvs, lengths, wl_m, wr_m, comp = [], [], [], [], [], []
+    for t in full_tracks:
+        if t is None or len(t) < 4: continue
+        wl_mean = float(np.mean(t[:, 2]))
+        wr_mean = float(np.mean(t[:, 3]))
+        wl_m.append(wl_mean); wr_m.append(wr_mean)
+        widths.append((wl_mean + wr_mean) / 2.0)
+        lengths.append(float(np.sum(np.sqrt(np.sum(np.diff(t[:, :2], axis=0) ** 2, axis=1)))))
+        k = compute_curvature(t[:, 0], t[:, 1])
+        k = k[np.isfinite(k)]
+        if len(k) >= 2:
+            curvs.append(float(np.mean(k)))
+            comp.append(float(np.std(k, ddof=1)))
+
+    ax = axes[0, 0]
+    if widths:
+        ax.hist(widths, bins=30, color='steelblue', edgecolor='k')
+        ax.axvline(np.mean(widths), color='red', ls='--',
+                   label=f"Mean: {np.mean(widths):.2f}")
+        ax.set_title('Generated Tracks Width Distribution', fontweight='bold')
+        ax.set_xlabel('Width'); ax.set_ylabel('Frequency'); ax.legend()
+
+    ax = axes[0, 1]
+    if curvs:
+        ax.hist(curvs, bins=30, color='#8B0000', edgecolor='k')
+        ax.axvline(np.mean(curvs), color='red', ls='--',
+                   label=f"Mean: {np.mean(curvs):.4f}")
+        ax.axvline(K_MAX, color='orange', ls='--', label=f"Max limit: {K_MAX}")
+        ax.set_title('Generated Tracks Curvature Distribution', fontweight='bold')
+        ax.set_xlabel('Curvature'); ax.set_ylabel('Frequency'); ax.legend()
+
+    ax = axes[0, 2]
+    if lengths:
+        ax.hist(lengths, bins=30, color='forestgreen', edgecolor='k')
+        ax.axvline(np.mean(lengths), color='red', ls='--',
+                   label=f"Mean: {np.mean(lengths):.2f}")
+        ax.set_title('Generated Tracks Length Distribution', fontweight='bold')
+        ax.set_xlabel('Length'); ax.set_ylabel('Frequency'); ax.legend()
+
+    ax = axes[1, 0]
+    n = min(len(widths), len(curvs))
+    if n > 0:
+        sc = ax.scatter(widths[:n], curvs[:n], c=curvs[:n], cmap='viridis',
+                        alpha=0.7, s=30)
+        ax.set_title('Width vs Curvature', fontweight='bold')
+        ax.set_xlabel('Average Width'); ax.set_ylabel('Average Curvature')
+        plt.colorbar(sc, ax=ax, label='Curvature')
+
+    ax = axes[1, 1]
+    if wl_m and wr_m:
+        bp = ax.boxplot([wl_m, wr_m], labels=['Left Width', 'Right Width'],
+                        patch_artist=True,
+                        medianprops=dict(color='red', linewidth=1.5),
+                        flierprops=dict(marker='o', markerfacecolor='none',
+                                        markeredgecolor='k', markersize=5))
+        for patch, color in zip(bp['boxes'], ['#F4A460', '#5CB85C']):
+            patch.set_facecolor(color); patch.set_alpha(0.85)
+        ax.set_title('Width Distribution by Side', fontweight='bold')
+        ax.set_ylabel('Width')
+
+    ax = axes[1, 2]
+    if comp:
+        ax.hist(comp, bins=30, color='#F5A623', edgecolor='k', alpha=0.85)
+        ax.axvline(np.mean(comp), color='red', ls='--',
+                   label=f"Mean: {np.mean(comp):.4f}")
+        ax.set_title('Track Complexity (Curvature Variability)', fontweight='bold')
+        ax.set_xlabel('Curvature Standard Deviation')
+        ax.set_ylabel('Frequency'); ax.legend()
+else:
+    for ax in axes.flat:
+        ax.text(0.5, 0.5, "No valid tracks", ha='center', va='center')
+
+plt.tight_layout()
+plt.savefig(os.path.join(RESULTS_DIR, "generated_statistics.png"),
+            dpi=300, bbox_inches='tight'); plt.close()
+print("  Saved generated_statistics.png")
+
+# ============================================================
+# TABLES  (v2 — raw vs accepted populations explicit)
+# ============================================================
+print("\n" + "=" * 80 + "\nGENERATING TABLES\n" + "=" * 80)
+
+def create_table1_geometric():
+    full = audit_results['full_tracksyns']
+    base = audit_results['unconstrained_vae']
+    m_full = compute_paper_metrics(full['tracks'])
+    m_base = compute_paper_metrics(base['tracks'])
+    return "\n".join([
+        r"\begin{table*}[htbp]", r"\centering",
+        r"\caption{Geometric and statistical evaluation metrics. "
+        r"Validity, intersection, and yield are measured on the \emph{raw} decoded "
+        r"population (denominator $|\mathcal{G}|$). Curvature, width, and diversity "
+        r"are measured on the \emph{accepted} population.}",
+        r"\label{tab:geometric_metrics}", r"\renewcommand{\arraystretch}{1.3}",
+        r"\begin{tabular}{llccc}", r"\hline",
+        r"\textbf{Metric} & \textbf{Population} & \textbf{Formula} & "
+        r"\textbf{Unconstrained VAE} & \textbf{TrackSYNs (Ours)} \\", r"\hline",
+
+        r"Validity Rate & raw & $|\mathcal{V}|/|\mathcal{G}|$ & "
+        f"{base['validity_raw_%']:.1f}\\% & \\textbf{{{full['validity_raw_%']:.1f}\\%}} \\\\",
+        r"Intersection Rate & raw & $|\mathcal{I}|/|\mathcal{G}|$ & "
+        f"{base['intersection_raw_%']:.1f}\\% & \\textbf{{{full['intersection_raw_%']:.1f}\\%}} \\\\",
+        r"Yield & accepted/raw & $|\mathcal{A}|/|\mathcal{G}|$ & "
+        f"{base['yield_%']:.1f}\\% & \\textbf{{{full['yield_%']:.1f}\\%}} \\\\",
+        r"Max Curvature $\kappa_{\max}$ & accepted & $\max_i \kappa_i$ & "
+        f"{m_base['curvature_max_mean']:.3f} $\\pm$ {m_base['curvature_max_std']:.3f} & "
+        f"\\textbf{{{m_full['curvature_max_mean']:.3f} $\\pm$ {m_full['curvature_max_std']:.3f}}} \\\\",
+        r"Mean Curvature $\bar{\kappa}$ & accepted & $(1/T)\sum\kappa_i$ & "
+        f"{m_base['curvature_mean_mean']:.3f} $\\pm$ {m_base['curvature_mean_std']:.3f} & "
+        f"\\textbf{{{m_full['curvature_mean_mean']:.3f} $\\pm$ {m_full['curvature_mean_std']:.3f}}} \\\\",
+        r"Min Width $w_{\min}$ & accepted & $\min_i(w_i^L,w_i^R)$ & "
+        f"{m_base['width_min_mean']:.2f} $\\pm$ {m_base['width_min_std']:.2f} & "
+        f"\\textbf{{{m_full['width_min_mean']:.2f} $\\pm$ {m_full['width_min_std']:.2f}}} \\\\",
+        r"Diversity & accepted & $\frac{2}{N(N-1)}\sum D_{ij}$ & "
+        f"{m_base['diversity']:.3f} & \\textbf{{{m_full['diversity']:.3f}}} \\\\",
+        r"\hline", r"\end{tabular}", r"\end{table*}"])
+
+def create_table2_ablation():
+    rows = []
+    names = [
+        ('unconstrained_vae', 'Unconstrained VAE'),
+        ('no_width',          'Without Width Constraints'),
+        ('no_curvature',      'Without Curvature Regularization'),
+        ('no_uniqueness',     'Without Uniqueness Filtering'),
+        ('latent_2',          'Latent Dimension (L=2)'),
+        ('latent_4',          'Latent Dimension (L=4)'),
+        ('latent_16',         'Latent Dimension (L=16)'),
+        ('full_tracksyns',    r'\textbf{TrackSYNs (Full Model)}'),
+    ]
+    for key, label in names:
+        r = audit_results[key]; m = compute_paper_metrics(r['tracks'])
+        rows.append(f"{label} & {r['validity_raw_%']:.1f}\\% & "
+                    f"{r['yield_%']:.1f}\\% & "
+                    f"{m['curvature_mean_mean']:.4f} & {m['diversity']:.3f} \\\\")
+    return "\n".join([
+        r"\begin{table*}[!htbp]", r"\centering",
+        r"\caption{Main ablation. Raw Validity = $|\mathcal{V}|/|\mathcal{G}|$ over "
+        r"raw latent samples; Yield = $|\mathcal{A}|/|\mathcal{G}|$ (accepted / raw).}",
+        r"\label{tab:ablation}", r"\renewcommand{\arraystretch}{1.2}",
+        r"\begin{tabular}{lcccc}", r"\hline",
+        r"\textbf{Model Variant} & \textbf{Raw Validity (\%)} $\uparrow$ & "
+        r"\textbf{Yield (\%)} $\uparrow$ & \textbf{Mean Curvature} $\downarrow$ & "
+        r"\textbf{Diversity} $\uparrow$ \\",
+        r"\hline"] + rows + [r"\hline", r"\end{tabular}", r"\end{table*}"])
+
+def create_table3_comparison():
+    rows = []
+    for key, label in [('procedural', 'Procedural Spline'),
+                       ('gan_no_const', 'GAN'),
+                       ('gan_with_const', 'GAN + Constraint Projection'),
+                       ('unconstrained_vae', 'VAE (No Constraints)')]:
+        r = audit_results[key]; m = compute_paper_metrics(r['tracks'])
+        rows.append(f"{label} & {r['validity_raw_%']:.1f}\\% & "
+                    f"{r['yield_%']:.1f}\\% & "
+                    f"{m['curvature_mean_mean']:.4f} & {m['diversity']:.3f} \\\\")
+    full = audit_results['full_tracksyns']; m_full = compute_paper_metrics(full['tracks'])
+    rows += [r"\hline",
+             f"\\textbf{{TrackSYNs (Ours)}} & \\textbf{{{full['validity_raw_%']:.1f}\\%}} & "
+             f"\\textbf{{{full['yield_%']:.1f}\\%}} & "
+             f"\\textbf{{{m_full['curvature_mean_mean']:.4f}}} & "
+             f"\\textbf{{{m_full['diversity']:.3f}}} \\\\"]
+    return "\n".join([
+        r"\begin{table*}[htbp]", r"\centering",
+        r"\caption{Comparison with baselines. Raw validity and yield are computed "
+        r"against total raw generations (denominator $|\mathcal{G}|$).}",
+        r"\label{tab:comparison}", r"\renewcommand{\arraystretch}{1.2}",
+        r"\begin{tabular}{lcccc}", r"\hline",
+        r"\textbf{Method} & \textbf{Raw Validity (\%)} $\uparrow$ & "
+        r"\textbf{Yield (\%)} $\uparrow$ & \textbf{Mean Curvature} $\downarrow$ & "
+        r"\textbf{Diversity} $\uparrow$ \\",
+        r"\hline"] + rows + [r"\hline", r"\end{tabular}", r"\end{table*}"])
+
+def create_table5_violations():
+    full = audit_results['full_tracksyns']
+    s  = full['stages']['raw_decoded']
+    au = full['stages']['after_uniqueness']
+    def pct(a, b): return (a / b * 100) if b else 0.0
+    return "\n".join([
+        r"\begin{table}[htbp]", r"\centering",
+        r"\caption{Constraint violation rates. The three geometric constraints are "
+        r"measured on \emph{raw} latent samples (denominator $|\mathcal{G}|$); "
+        r"uniqueness is measured on geometry-corrected non-intersecting samples, "
+        r"which is the stage where it is actually evaluated.}",
+        r"\label{tab:violations}",
+        r"\begin{tabular}{lcc}", r"\hline",
+        r"\textbf{Constraint} & \textbf{Population} & \textbf{Violation Rate (\%)} \\",
+        r"\hline",
+        f"Self-Intersection & raw & {pct(s['intersect'], s['n']):.2f} \\\\",
+        f"Curvature Limit & raw & {pct(s['curv_viol'], s['n']):.2f} \\\\",
+        f"Width Violation & raw & {pct(s['width_viol'], s['n']):.2f} \\\\",
+        f"Uniqueness Threshold & after-geom & {pct(au['unique_viol'], au['n']):.2f} \\\\",
+        r"\hline", r"\end{tabular}", r"\end{table}"])
+
+for fname, fn in [("table1_geometric.tex", create_table1_geometric),
+                  ("table2_ablation.tex", create_table2_ablation),
+                  ("table3_comparison.tex", create_table3_comparison),
+                  ("table5_violations.tex", create_table5_violations)]:
+    with open(os.path.join(RESULTS_DIR, fname), "w") as f: f.write(fn())
+    print(f"  Saved {fname}")
+
+# ============================================================
+# SUMMARY CSV
+# ============================================================
+rows = []
+for key in ['unconstrained_vae', 'no_width', 'no_curvature', 'no_uniqueness',
+            'latent_2', 'latent_4', 'latent_8', 'latent_16', 'full_tracksyns',
+            'procedural', 'gan_no_const', 'gan_with_const']:
+    a = audit_results[key]; m = compute_paper_metrics(a['tracks'])
+    rows.append({'Model': key,
+                 'Population': a.get('population_note', 'constrained'),
+                 'Raw Validity (%)': a['validity_raw_%'],
+                 'Accepted Validity (%)': a['validity_accepted_%'],
+                 'Yield (%)': a['yield_%'],
+                 'Raw Intersection (%)': a['intersection_raw_%'],
+                 'Accepted Intersection (%)': a['intersection_accepted_%'],
+                 'Raw Curvature Viol (%)': a['curv_viol_raw_%'],
+                 'Accepted Curvature Viol (%)': a['curv_viol_accepted_%'],
+                 'Raw Width Viol (%)': a['width_viol_raw_%'],
+                 'Accepted Width Viol (%)': a['width_viol_accepted_%'],
+                 'k_max_mean': m['curvature_max_mean'],
+                 'k_mean_mean': m['curvature_mean_mean'],
+                 'w_min_mean': m['width_min_mean'],
+                 'w_mean_mean': m['width_mean_mean'],
+                 'Diversity': m['diversity'],
+                 'Accepted Tracks': a['stages']['accepted']['n'],
+                 'Raw Samples': a['stages']['raw_decoded']['n']})
+pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, "all_results.csv"), index=False)
+print("  Saved all_results.csv")
+
+print("\n" + "=" * 80)
+print("DONE. Artefacts in:", RESULTS_DIR)
+print("=" * 80)
