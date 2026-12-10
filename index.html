@@ -1,905 +1,1284 @@
-import numpy as np
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-from scipy.interpolate import splprep, splev
-from scipy.ndimage import gaussian_filter1d, gaussian_filter
-from shapely.geometry import LineString
-import glob, os
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-import seaborn as sns
-import pandas as pd
-import random, pickle, warnings
-warnings.filterwarnings('ignore')
 
-# ---- cache schema version (bumped: raw vs accepted split) ----
-AUDIT_SCHEMA_VERSION = "v2_5stage_fix2_raw_vs_accepted"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-# ---- seeds ----
-def set_seed(seed=42):
-    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-        torch.backends.cudnn.deterministic = True
-        torch.backends.cudnn.benchmark = False
-set_seed(42)
+  <title>Kamal Hussain | AI & Machine Learning Engineer</title>
 
-# ---- params ----
-T = 500
-LATENT_DIM = 2
-W_MIN = 3.0
-K_MAX = 0.25
-TARGET_TRACKS = 1000
-MAX_ATTEMPTS = 4000
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-DATA_FOLDER = "tracks"
-MODEL_SAVE_DIR = "track_vae_models"
-RESULTS_DIR = "track_gen_results"
-os.makedirs(MODEL_SAVE_DIR, exist_ok=True)
-os.makedirs(RESULTS_DIR, exist_ok=True)
+  <meta name="description" content="Kamal Hussain — AI and Machine Learning Engineer specialising in computer vision, multimodal deep learning, graph neural networks, and autonomous systems.">
+  <meta name="author" content="Kamal Hussain">
+  <meta name="theme-color" content="#080d19">
 
-# ============================================================
-# GEOMETRY
-# ============================================================
-def resample_track(track, T=T):
-    if track.shape[1] < 4:
-        p = np.zeros((track.shape[0], 4)); p[:, :track.shape[1]] = track
-        track = p
-    x, y, wl, wr = track[:, 0], track[:, 1], track[:, 2], track[:, 3]
-    if len(x) < 10:
-        t0 = np.linspace(0, 1, len(x)); t1 = np.linspace(0, 1, T)
-        return np.column_stack([np.interp(t1, t0, x), np.interp(t1, t0, y),
-                                np.interp(t1, t0, wl), np.interp(t1, t0, wr)])
-    try:
-        x = x + np.random.normal(0, 1e-6, len(x))
-        y = y + np.random.normal(0, 1e-6, len(y))
-        tck, u = splprep([x, y], s=len(x) * 0.01, k=3)
-        u1 = np.linspace(0, 1, T)
-        xn, yn = splev(u1, tck)
-        return np.column_stack([xn, yn, np.interp(u1, u, wl), np.interp(u1, u, wr)])
-    except Exception:
-        t0 = np.linspace(0, 1, len(x)); t1 = np.linspace(0, 1, T)
-        return np.column_stack([np.interp(t1, t0, x), np.interp(t1, t0, y),
-                                np.interp(t1, t0, wl), np.interp(t1, t0, wr)])
+  <meta property="og:title" content="Kamal Hussain | AI & Machine Learning Engineer">
+  <meta property="og:description" content="AI researcher specialising in computer vision, graph neural networks, multimodal deep learning and autonomous systems.">
+  <meta property="og:image" content="https://github.com/kamal786-khp.png">
+  <meta property="og:type" content="website">
 
-def compute_curvature(x, y):
-    dx  = np.gradient(x);  dy  = np.gradient(y)
-    ddx = np.gradient(dx); ddy = np.gradient(dy)
-    den = (dx**2 + dy**2) ** 1.5 + 1e-8
-    return np.abs(dx * ddy - dy * ddx) / den
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-def enforce_min_width(track, w_min=W_MIN):
-    track = track.copy()
-    track[:, 2] = gaussian_filter1d(np.maximum(track[:, 2], w_min), sigma=2)
-    track[:, 3] = gaussian_filter1d(np.maximum(track[:, 3], w_min), sigma=2)
-    return track
-
-def enforce_max_curvature(track, kappa_max=K_MAX):
-    track = track.copy()
-    x = track[:, 0].copy(); y = track[:, 1].copy()
-    if compute_curvature(x, y).max() <= kappa_max:
-        return track
-    for s in [1, 2, 3]:
-        x = gaussian_filter1d(x, sigma=s); y = gaussian_filter1d(y, sigma=s)
-        if compute_curvature(x, y).max() <= kappa_max: break
-    track[:, 0] = x; track[:, 1] = y
-    return track
-
-def apply_constraints(track, use_width=True, use_curvature=True):
-    t = track.copy()
-    if use_curvature: t = enforce_max_curvature(t)
-    if use_width:     t = enforce_min_width(t)
-    return t
-
-def center_to_boundaries(track):
-    x, y, wl, wr = track[:, 0], track[:, 1], track[:, 2], track[:, 3]
-    dx, dy = np.gradient(x), np.gradient(y)
-    n = np.sqrt(dx**2 + dy**2 + 1e-8)
-    nx, ny = -dy / n, dx / n
-    return (np.column_stack([x + wl * nx, y + wl * ny]),
-            np.column_stack([x - wr * nx, y - wr * ny]))
-
-def has_self_intersection(track):
-    try:
-        L, R = center_to_boundaries(track)
-        ll, rr = LineString(L), LineString(R)
-        return (not ll.is_simple) or (not rr.is_simple) or ll.crosses(rr)
-    except Exception:
-        return True
-
-def is_unique(new_track, existing, threshold=5.0):
-    if not existing: return True
-    nc = new_track[:, :2]; ncen = nc.mean(0)
-    for ex in existing:
-        ec = ex[:, :2]; ecen = ec.mean(0)
-        if np.linalg.norm(ncen - ecen) < threshold:
-            n = min(50, len(nc), len(ec))
-            iN = np.linspace(0, len(nc) - 1, n, dtype=int)
-            iE = np.linspace(0, len(ec) - 1, n, dtype=int)
-            if np.mean(np.linalg.norm(nc[iN] - ec[iE], axis=1)) < threshold:
-                return False
-    return True
-
-def is_valid_track(track):
-    if track is None or len(track) < 10: return False
-    if np.min(track[:, 2]) < W_MIN or np.min(track[:, 3]) < W_MIN: return False
-    if np.max(compute_curvature(track[:, 0], track[:, 1])) > K_MAX:  return False
-    if has_self_intersection(track): return False
-    return True
-
-# ============================================================
-# DATA
-# ============================================================
-print("Loading tracks...")
-all_tracks = []
-for f in glob.glob(os.path.join(DATA_FOLDER, "*.csv")):
-    try:
-        tr = np.loadtxt(f, delimiter=',')
-        if tr.ndim < 2 or tr.shape[0] < 20: continue
-        if tr.shape[1] == 2: tr = np.column_stack([tr, np.ones((len(tr), 2)) * 3.0])
-        elif tr.shape[1] == 3: tr = np.column_stack([tr, np.ones(len(tr)) * 3.0])
-        rr = resample_track(tr, T)
-        if rr is not None: all_tracks.append(apply_constraints(rr))
-    except Exception as e:
-        print(f"  skip {f}: {e}")
-
-if not all_tracks:
-    print("No CSVs - using 20 synthetic ovals.")
-    for _ in range(20):
-        t = np.linspace(0, 2*np.pi, T)
-        all_tracks.append(np.column_stack([50*np.cos(t), 30*np.sin(t),
-                                           np.ones(T)*3.0, np.ones(T)*3.0]))
-
-A = np.array(all_tracks)
-mean = A.reshape(-1, 4).mean(0)
-std  = A.reshape(-1, 4).std(0) + 1e-6
-def normalize(t):   return (t - mean) / std
-def denormalize(t): return t * std + mean
-
-# ============================================================
-# VAE
-# ============================================================
-class TrackDataset(Dataset):
-    def __init__(self, tracks):
-        self.tracks = torch.tensor(np.array([normalize(t) for t in tracks]),
-                                   dtype=torch.float32)
-    def __len__(self): return len(self.tracks)
-    def __getitem__(self, i): return self.tracks[i].reshape(-1)
-
-class TrackVAE(nn.Module):
-    def __init__(self, latent_dim):
-        super().__init__()
-        D = T * 4
-        self.encoder = nn.Sequential(
-            nn.Linear(D, 512), nn.ReLU(), nn.Dropout(0.2),
-            nn.Linear(512, 256), nn.ReLU(), nn.Dropout(0.2),
-            nn.Linear(256, 128), nn.ReLU())
-        self.fc_mu = nn.Linear(128, latent_dim)
-        self.fc_logvar = nn.Linear(128, latent_dim)
-        self.decoder = nn.Sequential(
-            nn.Linear(latent_dim, 128), nn.ReLU(), nn.Dropout(0.2),
-            nn.Linear(128, 256), nn.ReLU(), nn.Dropout(0.2),
-            nn.Linear(256, 512), nn.ReLU(),
-            nn.Linear(512, D))
-        self.latent_dim = latent_dim
-    def encode(self, x):
-        h = self.encoder(x)
-        return self.fc_mu(h), self.fc_logvar(h)
-    def reparameterize(self, mu, lv):
-        return mu + torch.randn_like(torch.exp(0.5 * lv)) * torch.exp(0.5 * lv)
-    def decode(self, z): return self.decoder(z)
-    def forward(self, x):
-        mu, lv = self.encode(x)
-        return self.decode(self.reparameterize(mu, lv)), mu, lv
-
-def train_or_load_vae(latent_dim, epochs=500, force=False):
-    mp = os.path.join(MODEL_SAVE_DIR, f"vae_latent{latent_dim}.pth")
-    hp = os.path.join(MODEL_SAVE_DIR, f"vae_latent{latent_dim}_history.pkl")
-    if not force and os.path.exists(mp) and os.path.exists(hp):
-        print(f"Loading pre-trained VAE latent_dim={latent_dim}...")
-        m = TrackVAE(latent_dim).to(DEVICE)
-        m.load_state_dict(torch.load(mp, map_location=DEVICE))
-        with open(hp, 'rb') as f: h = pickle.load(f)
-        return m.eval(), h
-
-    print(f"Training VAE latent_dim={latent_dim}...")
-    loader = DataLoader(TrackDataset(all_tracks), batch_size=32, shuffle=True)
-    m = TrackVAE(latent_dim).to(DEVICE)
-    opt = optim.Adam(m.parameters(), lr=1e-3)
-    h = {'epochs': [], 'loss': [], 'recon_loss': [], 'kl_loss': []}
-    m.train()
-    for ep in range(epochs):
-        tl = trl = tkl = 0.0
-        for b in loader:
-            b = b.to(DEVICE)
-            rec, mu, lv = m(b)
-            rl = nn.functional.mse_loss(rec, b)
-            kl = -0.5 * torch.mean(1 + lv - mu.pow(2) - lv.exp())
-            loss = rl + 0.001 * kl
-            opt.zero_grad(); loss.backward()
-            torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step()
-            tl += loss.item(); trl += rl.item(); tkl += kl.item()
-        h['epochs'].append(ep + 1)
-        h['loss'].append(tl / len(loader))
-        h['recon_loss'].append(trl / len(loader))
-        h['kl_loss'].append(tkl / len(loader))
-        if (ep + 1) % 50 == 0:
-            print(f"  epoch {ep+1}/{epochs}  loss={h['loss'][-1]:.4f}")
-    torch.save(m.state_dict(), mp)
-    with open(hp, 'wb') as f: pickle.dump(h, f)
-    return m.eval(), h
-
-# ============================================================
-# BASELINES
-# ============================================================
-class ProceduralSplineGenerator:
-    def generate_dataset(self, n_tracks, max_attempts):
-        tracks, att = [], 0
-        viol = {'intersection': 0, 'curvature': 0, 'width': 0}
-        while len(tracks) < n_tracks and att < max_attempts:
-            att += 1
-            ang = np.linspace(0, 2*np.pi, 12, endpoint=False)
-            r = 50 + np.random.uniform(-20, 20, 12) + np.random.normal(0, 5, 12)
-            xc, yc = r*np.cos(ang), r*np.sin(ang)
-            try:
-                tck, _ = splprep([np.append(xc, xc[0]), np.append(yc, yc[0])], s=1.2, per=1)
-                x, y = splev(np.linspace(0, 1, T), tck)
-            except Exception: continue
-            wl = gaussian_filter1d(np.maximum(np.ones(T)*W_MIN + np.random.uniform(0, 5, T), W_MIN), sigma=3)
-            wr = gaussian_filter1d(np.maximum(np.ones(T)*W_MIN + np.random.uniform(0, 5, T), W_MIN), sigma=3)
-            tr = np.column_stack([x, y, wl, wr])
-            if compute_curvature(x, y).max() > K_MAX: viol['curvature'] += 1
-            if has_self_intersection(tr): viol['intersection'] += 1; continue
-            if is_valid_track(apply_constraints(tr)): tracks.append(tr)
-        return tracks, att, viol
-
-class TrackGANGenerator:
-    def __init__(self, apply_constraints=False):
-        self.apply_constraints = apply_constraints
-        self.gen = nn.Sequential(
-            nn.Linear(32, 256), nn.ReLU(), nn.LayerNorm(256),
-            nn.Linear(256, 512), nn.ReLU(), nn.LayerNorm(512),
-            nn.Linear(512, T*4), nn.Tanh()).to(DEVICE)
-    def train(self, real_tracks, epochs=50):
-        self.gen.train()
-        opt = optim.Adam(self.gen.parameters(), lr=2e-4, betas=(0.5, 0.999))
-        data = torch.FloatTensor(
-            np.array([normalize(t) for t in real_tracks]).reshape(len(real_tracks), -1)).to(DEVICE)
-        loader = DataLoader(torch.utils.data.TensorDataset(data), batch_size=32, shuffle=True)
-        for _ in range(epochs):
-            for (b,) in loader:
-                opt.zero_grad()
-                z = torch.randn(b.size(0), 32).to(DEVICE)
-                loss = nn.functional.mse_loss(self.gen(z), b)
-                loss.backward(); opt.step()
-        self.gen.eval(); return self
-    def generate_dataset(self, n_tracks, max_attempts):
-        tracks, att = [], 0
-        viol = {'intersection': 0, 'curvature': 0, 'width': 0}
-        with torch.no_grad():
-            while len(tracks) < n_tracks and att < max_attempts:
-                att += 1
-                tr = denormalize(self.gen(torch.randn(1, 32).to(DEVICE)).cpu().numpy()[0].reshape(T, 4))
-                tr = np.clip(tr, -100, 100)
-                if compute_curvature(tr[:, 0], tr[:, 1]).max() > K_MAX: viol['curvature'] += 1
-                if tr[:, 2].min() < W_MIN or tr[:, 3].min() < W_MIN: viol['width'] += 1
-                if has_self_intersection(tr): viol['intersection'] += 1; continue
-                if self.apply_constraints:
-                    tr = apply_constraints(tr)
-                    if not is_valid_track(tr): continue
-                if is_valid_track(tr): tracks.append(tr)
-        return tracks, att, viol
-
-# ============================================================
-# METRICS
-# ============================================================
-def compute_paper_metrics(tracks, denominator_population=None, model=None):
-    m = {}
-    G = len(denominator_population) if denominator_population is not None else len(tracks)
-    V = sum(1 for t in tracks if is_valid_track(t))
-    m['validity_rate'] = (V / G) if G else 0.0
-
-    kmax, kmean, wmin, wmean = [], [], [], []
-    for t in tracks:
-        if is_valid_track(t):
-            k = compute_curvature(t[:, 0], t[:, 1])
-            kmax.append(np.max(k)); kmean.append(np.mean(k))
-            wmin.append(np.min(np.minimum(t[:, 2], t[:, 3])))
-            wmean.append(np.mean(t[:, 2] + t[:, 3]) / 2)
-    m.update({
-        'curvature_max_mean':  float(np.mean(kmax))  if kmax  else 0.0,
-        'curvature_max_std':   float(np.std(kmax))   if kmax  else 0.0,
-        'curvature_mean_mean': float(np.mean(kmean)) if kmean else 0.0,
-        'curvature_mean_std':  float(np.std(kmean))  if kmean else 0.0,
-        'width_min_mean':      float(np.mean(wmin))  if wmin  else 0.0,
-        'width_min_std':       float(np.std(wmin))   if wmin  else 0.0,
-        'width_mean_mean':     float(np.mean(wmean)) if wmean else 0.0,
-        'width_mean_std':      float(np.std(wmean))  if wmean else 0.0,
-        'intersection_rate':   sum(1 for t in tracks if has_self_intersection(t)) / G if G else 0.0,
-        'diversity': 0.0, 'latent_variance': 0.0,
-    })
-    valid = [t for t in tracks if is_valid_track(t)]
-    N = len(valid)
-    if N >= 2:
-        d = []
-        for i in range(N):
-            for j in range(i+1, N):
-                d.append(np.mean(np.sqrt(np.sum((valid[i][:, :2] - valid[j][:, :2])**2, axis=1))))
-        m['diversity'] = (2 / (N * (N - 1))) * float(np.sum(d))
-    if model is not None:
-        with torch.no_grad():
-            z = torch.randn(1000, model.latent_dim).to(DEVICE).cpu().numpy()
-            m['latent_variance'] = float(np.mean(np.sum((z - z.mean(0))**2, axis=1)))
-    return m
-
-# ============================================================
-# AUDIT  (v2 schema: raw vs accepted populations separated)
-# ============================================================
-STAGES = ["raw_decoded", "after_geom_correction", "after_intersection_check",
-          "after_uniqueness", "accepted"]
-
-def audit_generation_experiment(exp_id, model, use_width=True, use_curvature=True,
-                                use_uniqueness=True, latent_dim=None):
-    if latent_dim is None:
-        latent_dim = getattr(model, 'latent_dim', LATENT_DIM)
-
-    cache = os.path.join(RESULTS_DIR, f"audit_{exp_id}_{AUDIT_SCHEMA_VERSION}.pkl")
-    if os.path.exists(cache):
-        try:
-            with open(cache, 'rb') as f: cached = pickle.load(f)
-            req = {'validity_raw_%', 'validity_accepted_%', 'yield_%',
-                   'intersection_raw_%', 'intersection_accepted_%',
-                   'curv_viol_raw_%', 'curv_viol_accepted_%',
-                   'width_viol_raw_%', 'width_viol_accepted_%',
-                   'stages', 'tracks', 'population_note'}
-            if req.issubset(cached.keys()):
-                print(f"  Testing: {exp_id} (cache {AUDIT_SCHEMA_VERSION})")
-                return cached
-            print(f"  Testing: {exp_id} (stale cache, regen)")
-            os.remove(cache)
-        except Exception as e:
-            print(f"  Testing: {exp_id} (unreadable cache: {e}, regen)")
-            try: os.remove(cache)
-            except Exception: pass
-
-    print(f"  Testing: {exp_id} (latent_dim={latent_dim})")
-    set_seed(42 + hash(exp_id) % 1000)
-    stage = {s: {"n": 0, "curv_viol": 0, "width_viol": 0,
-                 "intersect": 0, "unique_viol": 0, "valid": 0} for s in STAGES}
-    final_tracks, attempts = [], 0
-
-    if isinstance(model, (ProceduralSplineGenerator, TrackGANGenerator)):
-        tracks, attempts, viol = model.generate_dataset(TARGET_TRACKS, MAX_ATTEMPTS)
-        final_tracks = tracks
-        n_raw = max(attempts, 1)
-        n_valid = sum(1 for t in tracks if is_valid_track(t))
-        # populate raw counters (attempts = raw samples tried)
-        stage["raw_decoded"]["n"]         = n_raw
-        stage["raw_decoded"]["valid"]     = n_valid
-        stage["raw_decoded"]["intersect"] = viol.get('intersection', 0)
-        stage["raw_decoded"]["curv_viol"] = viol.get('curvature', 0)
-        stage["raw_decoded"]["width_viol"] = viol.get('width', 0)
-        # baselines do their own filtering internally; represent accepted
-        stage["after_geom_correction"]["n"]     = n_raw
-        stage["after_geom_correction"]["valid"] = n_valid
-        stage["after_intersection_check"]["n"]     = len(tracks)
-        stage["after_intersection_check"]["valid"] = n_valid
-        stage["after_uniqueness"]["n"]     = len(tracks)
-        stage["after_uniqueness"]["valid"] = n_valid
-        stage["accepted"]["n"]     = len(tracks)
-        stage["accepted"]["valid"] = n_valid
-    else:
-        model.eval()
-        with torch.no_grad():
-            while len(final_tracks) < TARGET_TRACKS and attempts < MAX_ATTEMPTS:
-                attempts += 1
-                samples = np.clip(
-                    model.decode(torch.randn(20, latent_dim).to(DEVICE)).cpu().numpy().reshape(-1, T, 4),
-                    -3, 3)
-                for i in range(samples.shape[0]):
-                    if len(final_tracks) >= TARGET_TRACKS: break
-                    tr = denormalize(samples[i])
-                    if np.any(~np.isfinite(tr)): continue
-
-                    # ---- STAGE 1: RAW ----
-                    stage["raw_decoded"]["n"] += 1
-                    k = compute_curvature(tr[:, 0], tr[:, 1])
-                    if k.max() > K_MAX: stage["raw_decoded"]["curv_viol"] += 1
-                    if tr[:, 2].min() < W_MIN or tr[:, 3].min() < W_MIN:
-                        stage["raw_decoded"]["width_viol"] += 1
-                    if has_self_intersection(tr):
-                        stage["raw_decoded"]["intersect"] += 1
-                    if is_valid_track(tr):
-                        stage["raw_decoded"]["valid"] += 1
-
-                    # ---- STAGE 2: GEOM CORRECTION ----
-                    trc = apply_constraints(tr, use_width, use_curvature)
-                    stage["after_geom_correction"]["n"] += 1
-                    kc = compute_curvature(trc[:, 0], trc[:, 1])
-                    if kc.max() > K_MAX:
-                        stage["after_geom_correction"]["curv_viol"] += 1
-                    if trc[:, 2].min() < W_MIN or trc[:, 3].min() < W_MIN:
-                        stage["after_geom_correction"]["width_viol"] += 1
-                    if has_self_intersection(trc):
-                        stage["after_geom_correction"]["intersect"] += 1
-                    if is_valid_track(trc):
-                        stage["after_geom_correction"]["valid"] += 1
-
-                    # ---- STAGE 3: INTERSECTION CHECK ----
-                    stage["after_intersection_check"]["n"] += 1
-                    if has_self_intersection(trc):
-                        stage["after_intersection_check"]["intersect"] += 1
-                        continue
-                    if is_valid_track(trc):
-                        stage["after_intersection_check"]["valid"] += 1
-
-                    # ---- STAGE 4: UNIQUENESS ----
-                    stage["after_uniqueness"]["n"] += 1
-                    if use_uniqueness and not is_unique(trc, final_tracks):
-                        stage["after_uniqueness"]["unique_viol"] += 1
-                        continue
-                    if is_valid_track(trc):
-                        stage["after_uniqueness"]["valid"] += 1
-
-                    # ---- STAGE 5: ACCEPTED ----
-                    stage["accepted"]["n"] += 1
-                    if is_valid_track(trc): stage["accepted"]["valid"] += 1
-                    final_tracks.append(trc.copy())
-
-    def rate(a, b): return (a / b * 100.0) if b else 0.0
-    raw_n = stage["raw_decoded"]["n"]
-    acc_n = stage["accepted"]["n"]
-
-    # helpers on the accepted list
-    acc_intersect = sum(1 for t in final_tracks if has_self_intersection(t))
-    acc_curv_viol = sum(
-        1 for t in final_tracks
-        if compute_curvature(t[:, 0], t[:, 1]).max() > K_MAX)
-    acc_width_viol = sum(
-        1 for t in final_tracks
-        if min(t[:, 2].min(), t[:, 3].min()) < W_MIN)
-
-    audit = {
-        "exp_id": exp_id, "attempts": attempts, "stages": stage,
-        "latent_dim": latent_dim,
-        "population_note": ("unconstrained"
-                            if not (use_width or use_curvature)
-                            else "constrained"),
-
-        # ---- RAW population (denominator = raw decoded samples) ----
-        "validity_raw_%":      rate(stage["raw_decoded"]["valid"],     raw_n),
-        "intersection_raw_%":  rate(stage["raw_decoded"]["intersect"], raw_n),
-        "curv_viol_raw_%":     rate(stage["raw_decoded"]["curv_viol"], raw_n),
-        "width_viol_raw_%":    rate(stage["raw_decoded"]["width_viol"], raw_n),
-
-        # ---- ACCEPTED population (denominator = accepted tracks) ----
-        "validity_accepted_%":      rate(stage["accepted"]["valid"], acc_n),
-        "intersection_accepted_%":  rate(acc_intersect, acc_n),
-        "curv_viol_accepted_%":     rate(acc_curv_viol, acc_n),
-        "width_viol_accepted_%":    rate(acc_width_viol, acc_n),
-
-        # ---- YIELD = accepted / raw ----
-        "yield_%": rate(acc_n, raw_n),
-
-        "tracks": final_tracks,
+  <style>
+    :root {
+      --bg: #080d19;
+      --surface: #101a2b;
+      --surface-light: #142239;
+      --text: #edf3ff;
+      --muted: #9cabc3;
+      --accent: #60a5fa;
+      --accent-2: #38d9c5;
+      --border: rgba(148, 163, 184, 0.16);
+      --max-width: 1160px;
     }
 
-    # ---- sanity checks ----
-    assert 0 <= audit['validity_raw_%'] <= 100, (exp_id, audit['validity_raw_%'])
-    assert 0 <= audit['yield_%'] <= 100, (exp_id, audit['yield_%'])
-    assert audit['validity_accepted_%'] + 1e-6 >= audit['validity_raw_%'], \
-        (exp_id, audit['validity_accepted_%'], audit['validity_raw_%'])
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    with open(cache, 'wb') as f: pickle.dump(audit, f)
-    return audit
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
 
-# ============================================================
-# RUN
-# ============================================================
-print("\n" + "=" * 80 + "\nTRAINING VAE MODELS\n" + "=" * 80)
-models, histories = {}, {}
-for L in [2, 4, 8, 16]:
-    models[L], histories[L] = train_or_load_vae(L, epochs=100, force=False)
+    body {
+      background:
+        radial-gradient(circle at 85% 5%, rgba(37, 99, 235, .13), transparent 30%),
+        radial-gradient(circle at 5% 30%, rgba(20, 184, 166, .07), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
 
-print("\n" + "=" * 80 + "\nRUNNING AUDIT EXPERIMENTS\n" + "=" * 80)
-configs = [
-    ('unconstrained_vae', models[2],  False, False, False, 2),
-    ('no_width',          models[2],  False, True,  True,  2),
-    ('no_curvature',      models[2],  True,  False, True,  2),
-    ('no_uniqueness',     models[2],  True,  True,  False, 2),
-    ('full_tracksyns',    models[2],  True,  True,  True,  2),
-    ('latent_2',          models[2],  True,  True,  True,  2),
-    ('latent_4',          models[4],  True,  True,  True,  4),
-    ('latent_8',          models[8],  True,  True,  True,  8),
-    ('latent_16',         models[16], True,  True,  True,  16),
-]
-audit_results = {n: audit_generation_experiment(n, m, w, c, u, latent_dim=ld)
-                 for n, m, w, c, u, ld in configs}
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-print("  Testing baselines ...")
-proc = ProceduralSplineGenerator()
-gan_nc = TrackGANGenerator(apply_constraints=False).train(all_tracks, epochs=20)
-gan_wc = TrackGANGenerator(apply_constraints=True ).train(all_tracks, epochs=20)
-audit_results['procedural']     = audit_generation_experiment('procedural', proc)
-audit_results['gan_no_const']   = audit_generation_experiment('gan_no_const', gan_nc)
-audit_results['gan_with_const'] = audit_generation_experiment('gan_with_const', gan_wc)
+    img {
+      display: block;
+      max-width: 100%;
+    }
 
-full_tracks = audit_results['full_tracksyns']['tracks']
-print(f"\nFull model accepted {len(full_tracks)} tracks.")
+    .container {
+      width: min(var(--max-width), calc(100% - 44px));
+      margin: auto;
+    }
 
-# ============================================================
-# FIGURE III — sample tracks
-# ============================================================
-fig, axes = plt.subplots(2, 4, figsize=(10, 8))
-fig.suptitle('Samples of Racetracks Generated by TrackSYNs',
-             fontsize=16, fontweight='bold')
-for i, ax in enumerate(axes.flat):
-    if i < len(full_tracks):
-        t = full_tracks[i]; l, r = center_to_boundaries(t)
-        ax.plot(t[:, 0], t[:, 1], 'r-', lw=1.5, label='Centerline')
-        ax.plot(l[:, 0], l[:, 1], 'b-', lw=1.0, alpha=0.7)
-        ax.plot(r[:, 0], r[:, 1], 'g-', lw=1.0, alpha=0.7)
-        k = np.max(compute_curvature(t[:, 0], t[:, 1]))
-        w = np.min(np.minimum(t[:, 2], t[:, 3]))
-        ax.set_title(f"Track #{i+1}\n" + r"$k_{\max}$" + f"={k:.3f}\n"
-                     + r"$w_{\min}$" + f"={w:.1f}m", fontsize=10)
-        ax.set_aspect('equal'); ax.grid(True, alpha=0.3)
-        if i == 0: ax.legend(loc='upper right', fontsize=8)
-    else:
-        ax.axis('off')
-plt.tight_layout()
-plt.savefig(os.path.join(RESULTS_DIR, "sample_tracks.png"),
-            dpi=300, bbox_inches='tight'); plt.close()
-print("  Saved sample_tracks.png")
+    /* Navigation */
 
-# ============================================================
-# FIGURE IV — combined spatial analysis (commented-out block from before,
-# re-enabled for completeness)
-# ============================================================
-fig = plt.figure(figsize=(16, 15))
-fig.suptitle('Comprehensive Track Analysis - Centerline & Boundaries Combined',
-             fontsize=20, fontweight='bold', y=0.98)
-gs = fig.add_gridspec(2, 2, hspace=0.28, wspace=0.28)
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 13, 25, .88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
 
-if len(full_tracks) > 0:
-    centers = np.vstack([t[:, :2] for t in full_tracks[:200]])
-    bounds  = np.vstack([np.vstack(center_to_boundaries(t)) for t in full_tracks[:200]])
+    .navbar {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+    }
 
-    xmin = min(centers[:,0].min(), bounds[:,0].min()); xmax = max(centers[:,0].max(), bounds[:,0].max())
-    ymin = min(centers[:,1].min(), bounds[:,1].min()); ymax = max(centers[:,1].max(), bounds[:,1].max())
-    pad_x, pad_y = 0.05*(xmax-xmin), 0.05*(ymax-ymin)
-    xmin -= pad_x; xmax += pad_x; ymin -= pad_y; ymax += pad_y
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
 
-    NB = 256
-    xe = np.linspace(xmin, xmax, NB+1)
-    ye = np.linspace(ymin, ymax, NB+1)
+    /* Profile picture replacing KH logo */
 
-    Hc, _, _ = np.histogram2d(centers[:,0], centers[:,1], bins=(xe, ye))
-    Hb, _, _ = np.histogram2d(bounds[:,0],  bounds[:,1],  bins=(xe, ye))
-    Hc = gaussian_filter(Hc, sigma=4.0)
-    Hb = gaussian_filter(Hb, sigma=4.0)
-    Hc = 100.0 * Hc / (Hc.max() + 1e-12)
-    Hb = 100.0 * Hb / (Hb.max() + 1e-12)
-    Hab = 0.5 * (Hc + Hb)
-    Hab = 100.0 * Hab / (Hab.max() + 1e-12)
+    .brand-photo {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      border: 2px solid rgba(96, 165, 250, .85);
+      box-shadow: 0 0 18px rgba(59, 130, 246, .22);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
 
-    def _heat(ax, Z, cmap, title, cbar_label):
-        im = ax.imshow(Z.T, origin='lower',
-                       extent=[xe[0], xe[-1], ye[0], ye[-1]],
-                       cmap=cmap, vmin=0, vmax=100,
-                       interpolation='bilinear', aspect='equal')
-        cs = ax.contour(xe[:-1], ye[:-1], Z.T,
-                        levels=[20, 40, 60, 80],
-                        colors='k', linewidths=0.6, alpha=0.55)
-        ax.clabel(cs, inline=True, fontsize=7, fmt='%d%%')
-        cbar = fig.colorbar(im, ax=ax, shrink=0.92, pad=0.02)
-        cbar.set_label(cbar_label, fontsize=11)
-        cbar.set_ticks([0, 20, 40, 60, 80, 100])
-        ax.set_title(title, fontsize=15, fontweight='bold')
-        ax.set_xlabel('X (meters)', fontsize=11)
-        ax.set_ylabel('Y (meters)', fontsize=11)
-        ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
+    .brand:hover .brand-photo {
+      transform: scale(1.07);
+      box-shadow: 0 0 24px rgba(96, 165, 250, .4);
+    }
 
-    ax = fig.add_subplot(gs[0, 0])
-    _heat(ax, Hc, 'Reds', 'Centerline Density', 'Density (%)')
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.35;
+    }
 
-    ax = fig.add_subplot(gs[0, 1])
-    _heat(ax, Hb, 'Greens', 'Boundary Density', 'Density (%)')
+    .brand-text strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
 
-    ax = fig.add_subplot(gs[1, 0])
-    ax.set_facecolor('black')
-    for i in range(min(20, len(full_tracks))):
-        t = full_tracks[i]; l, r = center_to_boundaries(t)
-        ax.plot(t[:, 0], t[:, 1], color='red',  alpha=0.55, lw=1.4)
-        ax.plot(l[:, 0], l[:, 1], color='lime', alpha=0.35, lw=0.7)
-        ax.plot(r[:, 0], r[:, 1], color='lime', alpha=0.35, lw=0.7)
-    ax.set_title('Combined RGB Overlay\n(Red: Centerline, Green: Boundaries)',
-                 fontsize=15, fontweight='bold')
-    ax.set_xlabel('X (meters)', fontsize=11); ax.set_ylabel('Y (meters)', fontsize=11)
-    ax.set_aspect('equal'); ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
-    from matplotlib.lines import Line2D
-    ax.legend(handles=[
-        Line2D([0],[0], color='red',  lw=3, label='Centerline Only'),
-        Line2D([0],[0], color='lime', lw=3, label='Boundaries Only'),
-        Line2D([0],[0], color='yellow', lw=3, label='Overlap Area'),
-    ], loc='upper right', fontsize=10, facecolor='white', framealpha=0.9)
+    .brand-text span {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .3px;
+    }
 
-    ax = fig.add_subplot(gs[1, 1])
-    im = ax.imshow(Hab.T, origin='lower',
-                   extent=[xe[0], xe[-1], ye[0], ye[-1]],
-                   cmap='coolwarm', vmin=0, vmax=100,
-                   alpha=0.7, interpolation='bilinear', aspect='equal')
-    cbar = fig.colorbar(im, ax=ax, shrink=0.92, pad=0.02)
-    cbar.set_label('Average Density (%)', fontsize=11)
-    cbar.set_ticks([0, 20, 40, 60, 80, 100])
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      list-style: none;
+    }
 
-    cs = ax.contour(xe[:-1], ye[:-1], Hab.T,
-                    levels=[20, 40, 60, 80], colors='k',
-                    linewidths=0.6, alpha=0.55)
-    ax.clabel(cs, inline=True, fontsize=7, fmt='%d%%')
+    .nav-links a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: color .2s ease;
+    }
 
-    for i in range(min(10, len(full_tracks))):
-        t = full_tracks[i]; l, r = center_to_boundaries(t)
-        ax.plot(t[:, 0], t[:, 1], color='red',  lw=1.1)
-        ax.plot(l[:, 0], l[:, 1], color='green', lw=0.8, ls='--')
-        ax.plot(r[:, 0], r[:, 1], color='green', lw=0.8, ls='--')
+    .nav-links a:hover {
+      color: var(--accent);
+    }
 
-    ax.set_title('Contour Overlay\n(Solid: Centerline, Dashed: Boundaries)',
-                 fontsize=15, fontweight='bold')
-    ax.set_xlabel('X (meters)', fontsize=11); ax.set_ylabel('Y (meters)', fontsize=11)
-    ax.set_aspect('equal'); ax.set_xlim(xmin, xmax); ax.set_ylim(ymin, ymax)
-else:
-    for i in range(4):
-        ax = fig.add_subplot(gs[i // 2, i % 2])
-        ax.text(0.5, 0.5, 'No valid tracks', ha='center', va='center')
+    .nav-contact {
+      padding: 10px 17px;
+      border: 1px solid rgba(96, 165, 250, .45);
+      border-radius: 8px;
+      color: var(--accent) !important;
+    }
 
-plt.savefig(os.path.join(RESULTS_DIR, "04_overlay_heatmap.png"),
-            dpi=300, bbox_inches='tight', facecolor='white')
-plt.close()
-print("  Saved 04_overlay_heatmap.png")
+    /* Hero */
 
-# ============================================================
-# FIGURE V — statistical analysis of generated tracks
-# ============================================================
-plt.style.use('seaborn-v0_8-darkgrid')
-fig, axes = plt.subplots(2, 3, figsize=(16, 10))
-fig.suptitle('Generated Tracks Statistical Analysis',
-             fontsize=16, fontweight='bold')
+    .hero {
+      padding: 100px 0 90px;
+    }
 
-if len(full_tracks) > 0:
-    widths, curvs, lengths, wl_m, wr_m, comp = [], [], [], [], [], []
-    for t in full_tracks:
-        if t is None or len(t) < 4: continue
-        wl_mean = float(np.mean(t[:, 2]))
-        wr_mean = float(np.mean(t[:, 3]))
-        wl_m.append(wl_mean); wr_m.append(wr_mean)
-        widths.append((wl_mean + wr_mean) / 2.0)
-        lengths.append(float(np.sum(np.sqrt(np.sum(np.diff(t[:, :2], axis=0) ** 2, axis=1)))))
-        k = compute_curvature(t[:, 0], t[:, 1])
-        k = k[np.isfinite(k)]
-        if len(k) >= 2:
-            curvs.append(float(np.mean(k)))
-            comp.append(float(np.std(k, ddof=1)))
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      align-items: center;
+      gap: 75px;
+    }
 
-    ax = axes[0, 0]
-    if widths:
-        ax.hist(widths, bins=30, color='steelblue', edgecolor='k')
-        ax.axvline(np.mean(widths), color='red', ls='--',
-                   label=f"Mean: {np.mean(widths):.2f}")
-        ax.set_title('Generated Tracks Width Distribution', fontweight='bold')
-        ax.set_xlabel('Width'); ax.set_ylabel('Frequency'); ax.legend()
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
 
-    ax = axes[0, 1]
-    if curvs:
-        ax.hist(curvs, bins=30, color='#8B0000', edgecolor='k')
-        ax.axvline(np.mean(curvs), color='red', ls='--',
-                   label=f"Mean: {np.mean(curvs):.4f}")
-        ax.axvline(K_MAX, color='orange', ls='--', label=f"Max limit: {K_MAX}")
-        ax.set_title('Generated Tracks Curvature Distribution', fontweight='bold')
-        ax.set_xlabel('Curvature'); ax.set_ylabel('Frequency'); ax.legend()
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--accent-2);
+    }
 
-    ax = axes[0, 2]
-    if lengths:
-        ax.hist(lengths, bins=30, color='forestgreen', edgecolor='k')
-        ax.axvline(np.mean(lengths), color='red', ls='--',
-                   label=f"Mean: {np.mean(lengths):.2f}")
-        ax.set_title('Generated Tracks Length Distribution', fontweight='bold')
-        ax.set_xlabel('Length'); ax.set_ylabel('Frequency'); ax.legend()
+    h1, h2, h3 {
+      font-family: "Manrope", sans-serif;
+      line-height: 1.2;
+    }
 
-    ax = axes[1, 0]
-    n = min(len(widths), len(curvs))
-    if n > 0:
-        sc = ax.scatter(widths[:n], curvs[:n], c=curvs[:n], cmap='viridis',
-                        alpha=0.7, s=30)
-        ax.set_title('Width vs Curvature', fontweight='bold')
-        ax.set_xlabel('Average Width'); ax.set_ylabel('Average Curvature')
-        plt.colorbar(sc, ax=ax, label='Curvature')
+    .hero h1 {
+      font-size: clamp(42px, 6vw, 69px);
+      font-weight: 800;
+      letter-spacing: -3px;
+      margin-bottom: 17px;
+    }
 
-    ax = axes[1, 1]
-    if wl_m and wr_m:
-        bp = ax.boxplot([wl_m, wr_m], labels=['Left Width', 'Right Width'],
-                        patch_artist=True,
-                        medianprops=dict(color='red', linewidth=1.5),
-                        flierprops=dict(marker='o', markerfacecolor='none',
-                                        markeredgecolor='k', markersize=5))
-        for patch, color in zip(bp['boxes'], ['#F4A460', '#5CB85C']):
-            patch.set_facecolor(color); patch.set_alpha(0.85)
-        ax.set_title('Width Distribution by Side', fontweight='bold')
-        ax.set_ylabel('Width')
+    .gradient-text {
+      background: linear-gradient(100deg, #60a5fa, #38d9c5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
 
-    ax = axes[1, 2]
-    if comp:
-        ax.hist(comp, bins=30, color='#F5A623', edgecolor='k', alpha=0.85)
-        ax.axvline(np.mean(comp), color='red', ls='--',
-                   label=f"Mean: {np.mean(comp):.4f}")
-        ax.set_title('Track Complexity (Curvature Variability)', fontweight='bold')
-        ax.set_xlabel('Curvature Standard Deviation')
-        ax.set_ylabel('Frequency'); ax.legend()
-else:
-    for ax in axes.flat:
-        ax.text(0.5, 0.5, "No valid tracks", ha='center', va='center')
+    .hero-role {
+      font-size: clamp(17px, 2vw, 21px);
+      font-weight: 600;
+      color: #c4d5ef;
+      margin-bottom: 22px;
+    }
 
-plt.tight_layout()
-plt.savefig(os.path.join(RESULTS_DIR, "generated_statistics.png"),
-            dpi=300, bbox_inches='tight'); plt.close()
-print("  Saved generated_statistics.png")
+    .hero-description {
+      max-width: 690px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      margin-bottom: 28px;
+    }
 
-# ============================================================
-# TABLES  (v2 — raw vs accepted populations explicit)
-# ============================================================
-print("\n" + "=" * 80 + "\nGENERATING TABLES\n" + "=" * 80)
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-bottom: 34px;
+    }
 
-def create_table1_geometric():
-    full = audit_results['full_tracksyns']
-    base = audit_results['unconstrained_vae']
-    m_full = compute_paper_metrics(full['tracks'])
-    m_base = compute_paper_metrics(base['tracks'])
-    return "\n".join([
-        r"\begin{table*}[htbp]", r"\centering",
-        r"\caption{Geometric and statistical evaluation metrics. "
-        r"Validity, intersection, and yield are measured on the \emph{raw} decoded "
-        r"population (denominator $|\mathcal{G}|$). Curvature, width, and diversity "
-        r"are measured on the \emph{accepted} population.}",
-        r"\label{tab:geometric_metrics}", r"\renewcommand{\arraystretch}{1.3}",
-        r"\begin{tabular}{llccc}", r"\hline",
-        r"\textbf{Metric} & \textbf{Population} & \textbf{Formula} & "
-        r"\textbf{Unconstrained VAE} & \textbf{TrackSYNs (Ours)} \\", r"\hline",
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 21px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .2s ease, background .2s ease;
+    }
 
-        r"Validity Rate & raw & $|\mathcal{V}|/|\mathcal{G}|$ & "
-        f"{base['validity_raw_%']:.1f}\\% & \\textbf{{{full['validity_raw_%']:.1f}\\%}} \\\\",
-        r"Intersection Rate & raw & $|\mathcal{I}|/|\mathcal{G}|$ & "
-        f"{base['intersection_raw_%']:.1f}\\% & \\textbf{{{full['intersection_raw_%']:.1f}\\%}} \\\\",
-        r"Yield & accepted/raw & $|\mathcal{A}|/|\mathcal{G}|$ & "
-        f"{base['yield_%']:.1f}\\% & \\textbf{{{full['yield_%']:.1f}\\%}} \\\\",
-        r"Max Curvature $\kappa_{\max}$ & accepted & $\max_i \kappa_i$ & "
-        f"{m_base['curvature_max_mean']:.3f} $\\pm$ {m_base['curvature_max_std']:.3f} & "
-        f"\\textbf{{{m_full['curvature_max_mean']:.3f} $\\pm$ {m_full['curvature_max_std']:.3f}}} \\\\",
-        r"Mean Curvature $\bar{\kappa}$ & accepted & $(1/T)\sum\kappa_i$ & "
-        f"{m_base['curvature_mean_mean']:.3f} $\\pm$ {m_base['curvature_mean_std']:.3f} & "
-        f"\\textbf{{{m_full['curvature_mean_mean']:.3f} $\\pm$ {m_full['curvature_mean_std']:.3f}}} \\\\",
-        r"Min Width $w_{\min}$ & accepted & $\min_i(w_i^L,w_i^R)$ & "
-        f"{m_base['width_min_mean']:.2f} $\\pm$ {m_base['width_min_std']:.2f} & "
-        f"\\textbf{{{m_full['width_min_mean']:.2f} $\\pm$ {m_full['width_min_std']:.2f}}} \\\\",
-        r"Diversity & accepted & $\frac{2}{N(N-1)}\sum D_{ij}$ & "
-        f"{m_base['diversity']:.3f} & \\textbf{{{m_full['diversity']:.3f}}} \\\\",
-        r"\hline", r"\end{tabular}", r"\end{table*}"])
+    .btn:hover {
+      transform: translateY(-3px);
+    }
 
-def create_table2_ablation():
-    rows = []
-    names = [
-        ('unconstrained_vae', 'Unconstrained VAE'),
-        ('no_width',          'Without Width Constraints'),
-        ('no_curvature',      'Without Curvature Regularization'),
-        ('no_uniqueness',     'Without Uniqueness Filtering'),
-        ('latent_2',          'Latent Dimension (L=2)'),
-        ('latent_4',          'Latent Dimension (L=4)'),
-        ('latent_16',         'Latent Dimension (L=16)'),
-        ('full_tracksyns',    r'\textbf{TrackSYNs (Full Model)}'),
-    ]
-    for key, label in names:
-        r = audit_results[key]; m = compute_paper_metrics(r['tracks'])
-        rows.append(f"{label} & {r['validity_raw_%']:.1f}\\% & "
-                    f"{r['yield_%']:.1f}\\% & "
-                    f"{m['curvature_mean_mean']:.4f} & {m['diversity']:.3f} \\\\")
-    return "\n".join([
-        r"\begin{table*}[!htbp]", r"\centering",
-        r"\caption{Main ablation. Raw Validity = $|\mathcal{V}|/|\mathcal{G}|$ over "
-        r"raw latent samples; Yield = $|\mathcal{A}|/|\mathcal{G}|$ (accepted / raw).}",
-        r"\label{tab:ablation}", r"\renewcommand{\arraystretch}{1.2}",
-        r"\begin{tabular}{lcccc}", r"\hline",
-        r"\textbf{Model Variant} & \textbf{Raw Validity (\%)} $\uparrow$ & "
-        r"\textbf{Yield (\%)} $\uparrow$ & \textbf{Mean Curvature} $\downarrow$ & "
-        r"\textbf{Diversity} $\uparrow$ \\",
-        r"\hline"] + rows + [r"\hline", r"\end{tabular}", r"\end{table*}"])
+    .btn-primary {
+      background: linear-gradient(110deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 7px 22px rgba(37, 99, 235, .22);
+    }
 
-def create_table3_comparison():
-    rows = []
-    for key, label in [('procedural', 'Procedural Spline'),
-                       ('gan_no_const', 'GAN'),
-                       ('gan_with_const', 'GAN + Constraint Projection'),
-                       ('unconstrained_vae', 'VAE (No Constraints)')]:
-        r = audit_results[key]; m = compute_paper_metrics(r['tracks'])
-        rows.append(f"{label} & {r['validity_raw_%']:.1f}\\% & "
-                    f"{r['yield_%']:.1f}\\% & "
-                    f"{m['curvature_mean_mean']:.4f} & {m['diversity']:.3f} \\\\")
-    full = audit_results['full_tracksyns']; m_full = compute_paper_metrics(full['tracks'])
-    rows += [r"\hline",
-             f"\\textbf{{TrackSYNs (Ours)}} & \\textbf{{{full['validity_raw_%']:.1f}\\%}} & "
-             f"\\textbf{{{full['yield_%']:.1f}\\%}} & "
-             f"\\textbf{{{m_full['curvature_mean_mean']:.4f}}} & "
-             f"\\textbf{{{m_full['diversity']:.3f}}} \\\\"]
-    return "\n".join([
-        r"\begin{table*}[htbp]", r"\centering",
-        r"\caption{Comparison with baselines. Raw validity and yield are computed "
-        r"against total raw generations (denominator $|\mathcal{G}|$).}",
-        r"\label{tab:comparison}", r"\renewcommand{\arraystretch}{1.2}",
-        r"\begin{tabular}{lcccc}", r"\hline",
-        r"\textbf{Method} & \textbf{Raw Validity (\%)} $\uparrow$ & "
-        r"\textbf{Yield (\%)} $\uparrow$ & \textbf{Mean Curvature} $\downarrow$ & "
-        r"\textbf{Diversity} $\uparrow$ \\",
-        r"\hline"] + rows + [r"\hline", r"\end{tabular}", r"\end{table*}"])
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.025);
+      color: var(--text);
+    }
 
-def create_table5_violations():
-    full = audit_results['full_tracksyns']
-    s  = full['stages']['raw_decoded']
-    au = full['stages']['after_uniqueness']
-    def pct(a, b): return (a / b * 100) if b else 0.0
-    return "\n".join([
-        r"\begin{table}[htbp]", r"\centering",
-        r"\caption{Constraint violation rates. The three geometric constraints are "
-        r"measured on \emph{raw} latent samples (denominator $|\mathcal{G}|$); "
-        r"uniqueness is measured on geometry-corrected non-intersecting samples, "
-        r"which is the stage where it is actually evaluated.}",
-        r"\label{tab:violations}",
-        r"\begin{tabular}{lcc}", r"\hline",
-        r"\textbf{Constraint} & \textbf{Population} & \textbf{Violation Rate (\%)} \\",
-        r"\hline",
-        f"Self-Intersection & raw & {pct(s['intersect'], s['n']):.2f} \\\\",
-        f"Curvature Limit & raw & {pct(s['curv_viol'], s['n']):.2f} \\\\",
-        f"Width Violation & raw & {pct(s['width_viol'], s['n']):.2f} \\\\",
-        f"Uniqueness Threshold & after-geom & {pct(au['unique_viol'], au['n']):.2f} \\\\",
-        r"\hline", r"\end{tabular}", r"\end{table}"])
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 23px;
+    }
 
-for fname, fn in [("table1_geometric.tex", create_table1_geometric),
-                  ("table2_ablation.tex", create_table2_ablation),
-                  ("table3_comparison.tex", create_table3_comparison),
-                  ("table5_violations.tex", create_table5_violations)]:
-    with open(os.path.join(RESULTS_DIR, fname), "w") as f: f.write(fn())
-    print(f"  Saved {fname}")
+    .fact {
+      border-left: 2px solid var(--accent);
+      padding-left: 11px;
+    }
 
-# ============================================================
-# SUMMARY CSV
-# ============================================================
-rows = []
-for key in ['unconstrained_vae', 'no_width', 'no_curvature', 'no_uniqueness',
-            'latent_2', 'latent_4', 'latent_8', 'latent_16', 'full_tracksyns',
-            'procedural', 'gan_no_const', 'gan_with_const']:
-    a = audit_results[key]; m = compute_paper_metrics(a['tracks'])
-    rows.append({'Model': key,
-                 'Population': a.get('population_note', 'constrained'),
-                 'Raw Validity (%)': a['validity_raw_%'],
-                 'Accepted Validity (%)': a['validity_accepted_%'],
-                 'Yield (%)': a['yield_%'],
-                 'Raw Intersection (%)': a['intersection_raw_%'],
-                 'Accepted Intersection (%)': a['intersection_accepted_%'],
-                 'Raw Curvature Viol (%)': a['curv_viol_raw_%'],
-                 'Accepted Curvature Viol (%)': a['curv_viol_accepted_%'],
-                 'Raw Width Viol (%)': a['width_viol_raw_%'],
-                 'Accepted Width Viol (%)': a['width_viol_accepted_%'],
-                 'k_max_mean': m['curvature_max_mean'],
-                 'k_mean_mean': m['curvature_mean_mean'],
-                 'w_min_mean': m['width_min_mean'],
-                 'w_mean_mean': m['width_mean_mean'],
-                 'Diversity': m['diversity'],
-                 'Accepted Tracks': a['stages']['accepted']['n'],
-                 'Raw Samples': a['stages']['raw_decoded']['n']})
-pd.DataFrame(rows).to_csv(os.path.join(RESULTS_DIR, "all_results.csv"), index=False)
-print("  Saved all_results.csv")
+    .fact strong {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
 
-print("\n" + "=" * 80)
-print("DONE. Artefacts in:", RESULTS_DIR)
-print("=" * 80)
+    .fact span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hero-image-wrap {
+      position: relative;
+      max-width: 350px;
+      margin: auto;
+    }
+
+    .hero-image-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border: 1px solid rgba(96, 165, 250, .35);
+      border-radius: 22px;
+      transform: rotate(4deg);
+    }
+
+    .hero-image {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+    }
+
+    .image-caption {
+      position: absolute;
+      bottom: 17px;
+      left: -20px;
+      z-index: 2;
+      background: rgba(16, 26, 43, .95);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.3);
+    }
+
+    .image-caption strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .image-caption span {
+      color: var(--accent-2);
+      font-size: 11px;
+    }
+
+    /* Sections */
+
+    section {
+      padding: 85px 0;
+      border-top: 1px solid rgba(148, 163, 184, .09);
+    }
+
+    .section-heading {
+      margin-bottom: 40px;
+    }
+
+    .section-label {
+      color: var(--accent-2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(29px, 4vw, 39px);
+      font-weight: 800;
+      letter-spacing: -1.3px;
+      margin-bottom: 13px;
+    }
+
+    .section-heading p {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* About */
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 45px;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 17px;
+    }
+
+    .about-card {
+      background: linear-gradient(145deg, var(--surface-light), var(--surface));
+      border: 1px solid var(--border);
+      padding: 27px;
+      border-radius: 14px;
+    }
+
+    .about-card h3 {
+      font-size: 17px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .info-item:last-child {
+      border-bottom: none;
+    }
+
+    .info-item span {
+      color: var(--muted);
+    }
+
+    .info-item strong {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    /* Skills */
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 19px;
+    }
+
+    .skill-card {
+      padding: 24px;
+      border: 1px solid var(--border);
+      background: rgba(16, 26, 43, .75);
+      border-radius: 13px;
+      transition: transform .25s ease, border-color .25s ease;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(96, 165, 250, .55);
+    }
+
+    .skill-card h3 {
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .skill-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    /* Experience and Education */
+
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin-left: 8px;
+      padding-left: 29px;
+      border-left: 1px solid rgba(96, 165, 250, .4);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 34px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -35px;
+      top: 7px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(96,165,250,.5);
+    }
+
+    .timeline-date {
+      color: var(--accent-2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-item h3 {
+      font-size: 17px;
+      margin-bottom: 5px;
+    }
+
+    .timeline-company {
+      color: #b6c8e3;
+      font-size: 13px;
+      margin-bottom: 11px;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 800px;
+    }
+
+    /* Research */
+
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .research-card {
+      padding: 25px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #142239, #0d1728);
+      border: 1px solid var(--border);
+    }
+
+    .research-card .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      color: var(--accent-2);
+      background: rgba(56, 217, 197, .09);
+      padding: 5px 9px;
+      border-radius: 5px;
+      margin-bottom: 14px;
+    }
+
+    .research-card h3 {
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .research-card p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Publications */
+
+    .publication {
+      padding: 23px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .publication:last-child {
+      border-bottom: none;
+    }
+
+    .publication h3 {
+      font-size: 16px;
+      margin-bottom: 9px;
+    }
+
+    .publication p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .publication a {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Contact */
+
+    .contact-box {
+      padding: 42px;
+      background: linear-gradient(120deg, #142a47, #102035);
+      border: 1px solid rgba(96, 165, 250, .25);
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .contact-box h2 {
+      font-size: clamp(27px, 4vw, 38px);
+      margin-bottom: 14px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 auto 25px;
+      max-width: 650px;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Footer */
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 27px 0;
+    }
+
+    .footer-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .footer-photo {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid rgba(96, 165, 250, .7);
+    }
+
+    .footer-brand strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
+    }
+
+    .footer-content p {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 850px) {
+      .hero-grid {
+        grid-template-columns: 1fr .65fr;
+        gap: 35px;
+      }
+
+      .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .container {
+        width: min(100% - 32px, var(--max-width));
+      }
+
+      .navbar {
+        min-height: 72px;
+      }
+
+      .brand-photo {
+        width: 42px;
+        height: 42px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 65px 0;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 50px;
+      }
+
+      .hero h1 {
+        font-size: 45px;
+        letter-spacing: -2px;
+      }
+
+      .hero-image-wrap {
+        width: min(75%, 300px);
+      }
+
+      .about-grid,
+      .research-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 65px 0;
+      }
+
+      .contact-box {
+        padding: 30px 20px;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container navbar">
+
+      <a href="#home" class="brand">
+        <img
+          class="brand-photo"
+          src="https://github.com/kamal786-khp.png"
+          alt="Kamal Hussain profile picture"
+          width="48"
+          height="48"
+        >
+
+        <span class="brand-text">
+          <strong>Kamal Hussain</strong>
+          <span>AI & Machine Learning Engineer</span>
+        </span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#publications">Publications</a></li>
+          <li><a href="#contact" class="nav-contact">Contact</a></li>
+        </ul>
+      </nav>
+
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+
+        <div>
+          <div class="eyebrow">AI Researcher & Engineer</div>
+
+          <h1>
+            Kamal<br>
+            <span class="gradient-text">Hussain.</span>
+          </h1>
+
+          <div class="hero-role">
+            AI & Machine Learning Engineer
+          </div>
+
+          <p class="hero-description">
+            AI researcher and engineer specialising in computer vision,
+            multimodal deep learning, graph neural networks, and autonomous
+            systems. My work focuses on developing intelligent,
+            data-driven solutions that connect advanced machine learning
+            research with real-world applications.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#research" class="btn btn-primary">Explore My Research</a>
+            <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+            <a href="https://github.com/kamal786-khp"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-secondary">GitHub Profile</a>
+          </div>
+
+          <div class="hero-facts">
+            <div class="fact">
+              <strong>7+ Years</strong>
+              <span>AI & Research Experience</span>
+            </div>
+
+            <div class="fact">
+              <strong>2× Q1</strong>
+              <span>Research Publications</span>
+            </div>
+
+            <div class="fact">
+              <strong>Portugal</strong>
+              <span>Work Authorisation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-image-wrap">
+          <img
+            class="hero-image"
+            src="https://github.com/kamal786-khp.png"
+            alt="Portrait of Kamal Hussain"
+          >
+
+          <div class="image-caption">
+            <strong>AI & Machine Learning Researcher</strong>
+            <span>Computer Vision · GNNs · Deep Learning</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="section-label">Introduction</div>
+          <h2>About Me</h2>
+          <p>
+            Research-driven AI engineer with experience in academic
+            research, machine learning development, and intelligent systems.
+          </p>
+        </div>
+
+        <div class="about-grid">
+
+          <div class="about-text">
+            <p>
+              I am an AI and Machine Learning researcher with a background
+              in computer science and a strong interest in developing
+              intelligent systems using deep learning, computer vision,
+              graph neural networks, and multimodal learning.
+            </p>
+
+            <p>
+              My research includes autonomous racing cars, optimal
+              trajectory prediction, graph representation learning,
+              virtual reality, and AI-assisted medical image analysis.
+              I focus on building practical machine learning frameworks
+              supported by rigorous experimentation and scientific
+              evaluation.
+            </p>
+
+            <p>
+              I have experience working in academic research environments,
+              developing machine learning pipelines, implementing deep
+              learning architectures, and publishing scientific research.
+              I am interested in research and engineering opportunities
+              involving AI, computer vision, autonomous systems, and
+              applied machine learning.
+            </p>
+          </div>
+
+          <div class="about-card">
+            <h3>Professional Overview</h3>
+
+            <div class="info-item">
+              <span>Location</span>
+              <strong>Braga, Portugal</strong>
+            </div>
+
+            <div class="info-item">
+              <span>Current Position</span>
+              <strong>AI Research Fellow</strong>
+            </div>
+
+            <div class="info-item">
+              <span>Research Area</span>
+              <strong>AI & Deep Learning</strong>
+            </div>
+
+            <div class="info-item">
+              <span>Education</span>
+              <strong>PhD Research in AI</strong>
+            </div>
+
+            <div class="info-item">
+              <span>Work Status</span>
+              <strong>Portuguese Work Authorisation</strong>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="section-label">Technical Expertise</div>
+          <h2>Skills & Technologies</h2>
+          <p>
+            A combination of machine learning research, software
+            engineering, computer vision, and intelligent systems.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+
+          <div class="skill-card">
+            <h3>Machine Learning & AI</h3>
+            <p>
+              Machine Learning, Deep Learning, Predictive Modelling,
+              Neural Networks, Reinforcement Learning, Model Evaluation,
+              Anomaly Detection.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Deep Learning Frameworks</h3>
+            <p>
+              PyTorch, TensorFlow, Keras, Scikit-learn,
+              Hugging Face Transformers, Neural Network Architectures.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Computer Vision</h3>
+            <p>
+              OpenCV, Image Processing, Object Detection,
+              Image Classification, Eye Tracking, Visual Analytics.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Graph Neural Networks</h3>
+            <p>
+              Graph Convolutional Networks, Graph Representation Learning,
+              Graph-Based Trajectory Prediction, NetworkX,
+              Spatio-Temporal Graph Learning.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>NLP & Generative AI</h3>
+            <p>
+              Natural Language Processing, BERT, Transformers,
+              Text Mining, Prompt Engineering, Large Language Models.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Programming & Development</h3>
+            <p>
+              Python, C++, C#, Java, SQL, MATLAB,
+              Docker, MongoDB, Git, Real-Time Processing.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Autonomous Systems</h3>
+            <p>
+              Autonomous Racing, Trajectory Prediction,
+              Optimal Control, Path Planning, Vehicle Dynamics,
+              Racing Simulation.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>Research & Data Science</h3>
+            <p>
+              Experimental Design, Statistical Analysis,
+              Scientific Writing, Data Visualisation,
+              Research Methodology, Model Validation.
+            </p>
+          </div>
+
+          <div class="skill-card">
+            <h3>VR & Intelligent Applications</h3>
+            <p>
+              Unity 3D, Virtual Reality, Human-Centred AI,
+              Multimodal Learning, Interactive AI Applications.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="section-label">Career Journey</div>
+          <h2>Professional Experience</h2>
+        </div>
+
+        <div class="timeline">
+
+          <div class="timeline-item">
+            <div class="timeline-date">OCTOBER 2025 – PRESENT</div>
+            <h3>AI Research Fellow</h3>
+            <div class="timeline-company">
+              Polytechnic Institute of Tomar, Portugal
+            </div>
+            <p>
+              Research and development of an AI-powered intelligent
+              coach for racing simulators. Working on machine learning,
+              autonomous racing systems, data-driven modelling,
+              and intelligent decision-support approaches.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">FEBRUARY 2024 – PRESENT</div>
+            <h3>PhD Researcher</h3>
+            <div class="timeline-company">
+              University of Minho, Portugal
+            </div>
+            <p>
+              Research focused on graph representation learning,
+              autonomous racing cars, optimal trajectory prediction,
+              and lap-time estimation using advanced machine learning
+              and graph neural network architectures.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">PREVIOUS RESEARCH EXPERIENCE</div>
+            <h3>AI Research Fellow</h3>
+            <div class="timeline-company">
+              Polytechnic Institute of Tomar, Portugal
+            </div>
+            <p>
+              Worked on autonomous racing cars and racing simulation,
+              including trajectory optimisation, lap-time estimation,
+              neural network-based approaches, and synthetic track
+              generation.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">2020 – 2021</div>
+            <h3>Visiting Lecturer</h3>
+            <div class="timeline-company">
+              University of Baltistan, Skardu, Pakistan
+            </div>
+            <p>
+              Delivered academic teaching in Machine Learning and
+              Computer Vision, supporting students in understanding
+              artificial intelligence concepts and practical
+              implementation.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Research -->
+    <section id="research">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="section-label">Research Interests</div>
+          <h2>Research & Projects</h2>
+          <p>
+            My research connects advanced AI methodologies with
+            practical challenges in autonomous systems, healthcare,
+            and intelligent applications.
+          </p>
+        </div>
+
+        <div class="research-grid">
+
+          <div class="research-card">
+            <span class="tag">AUTONOMOUS SYSTEMS</span>
+            <h3>Graph Neural Networks for Autonomous Racing</h3>
+            <p>
+              Development of graph-based learning frameworks for
+              optimal racing trajectory prediction and lap-time
+              estimation, leveraging track geometry and graph
+              representation learning.
+            </p>
+          </div>
+
+          <div class="research-card">
+            <span class="tag">STOCHASTIC DEEP LEARNING</span>
+            <h3>GNSDE-OTP Framework</h3>
+            <p>
+              Graph Neural Stochastic Differential Equations for
+              uncertainty-aware optimal trajectory prediction.
+              Integrating graph neural networks, stochastic modelling,
+              and optimal control principles.
+            </p>
+          </div>
+
+          <div class="research-card">
+            <span class="tag">GENERATIVE AI</span>
+            <h3>Synthetic Racing Track Generation</h3>
+            <p>
+              Research on variational autoencoders for generating
+              synthetic racing circuits and improving the diversity
+              of training data for autonomous racing applications.
+            </p>
+          </div>
+
+          <div class="research-card">
+            <span class="tag">MEDICAL AI</span>
+            <h3>Gaze-Informed Medical Image Analysis</h3>
+            <p>
+              Multimodal deep learning research combining chest
+              X-ray images, radiologists' eye-tracking data,
+              and human visual attention patterns for
+              explainable medical image analysis.
+            </p>
+          </div>
+
+          <div class="research-card">
+            <span class="tag">VIRTUAL REALITY</span>
+            <h3>Immersive VR Radiology Environments</h3>
+            <p>
+              Exploration of virtual reality-based radiology
+              reading environments and human-centred AI approaches
+              to support medical image interpretation.
+            </p>
+          </div>
+
+          <div class="research-card">
+            <span class="tag">NATURAL LANGUAGE PROCESSING</span>
+            <h3>Abusive Language Detection</h3>
+            <p>
+              Development and evaluation of NLP and machine learning
+              techniques for detecting abusive content in social
+              media text.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Publications -->
+    <section id="publications">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="section-label">Scientific Contributions</div>
+          <h2>Selected Publications</h2>
+          <p>
+            Peer-reviewed research contributions in artificial
+            intelligence and machine learning.
+          </p>
+        </div>
+
+        <div class="publication">
+          <h3>
+            Abusive Tweet Detection Using Machine Learning and
+            Natural Language Processing
+          </h3>
+          <p>
+            Published in Heliyon, Elsevier. Research on identifying
+            abusive content in social media using NLP and machine
+            learning techniques.
+          </p>
+          <a href="https://doi.org/10.1016/j.heliyon.2024.e29593"
+             target="_blank" rel="noopener noreferrer">
+            View Publication →
+          </a>
+        </div>
+
+        <div class="publication">
+          <h3>
+            Research on Autonomous Racing and Intelligent Trajectory
+            Prediction
+          </h3>
+          <p>
+            Research contributions involving graph neural networks,
+            trajectory optimisation, and intelligent autonomous
+            racing systems.
+          </p>
+          <a href="https://github.com/kamal786-khp"
+             target="_blank" rel="noopener noreferrer">
+            Explore Research & Projects →
+          </a>
+        </div>
+
+        <div class="publication">
+          <h3>
+            Additional Research Contributions
+          </h3>
+          <p>
+            Ongoing research in graph learning, synthetic track
+            generation, multimodal AI, and autonomous systems.
+          </p>
+          <a href="https://scholar.google.com/"
+             target="_blank" rel="noopener noreferrer">
+            Google Scholar →
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+
+        <div class="contact-box">
+          <div class="section-label">Let's Connect</div>
+
+          <h2>Interested in Working Together?</h2>
+
+          <p>
+            I am open to opportunities in AI research, machine learning,
+            computer vision, deep learning, autonomous systems,
+            and applied artificial intelligence.
+          </p>
+
+          <div class="contact-links">
+
+            <a href="mailto:kh.116179@gmail.com"
+               class="btn btn-primary">
+              Email Me
+            </a>
+
+            <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-secondary">
+              LinkedIn
+            </a>
+
+            <a href="https://github.com/kamal786-khp"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-secondary">
+              GitHub
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+
+      <a href="#home" class="footer-brand">
+        <img
+          class="footer-photo"
+          src="https://github.com/kamal786-khp.png"
+          alt="Kamal Hussain"
+          width="34"
+          height="34"
+        >
+        <strong>Kamal Hussain</strong>
+      </a>
+
+      <p>
+        © <span id="year"></span> Kamal Hussain.
+        All rights reserved.
+      </p>
+
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
