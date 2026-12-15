@@ -7,6 +7,7 @@
   <meta name="description" content="Kamal Hussain is an AI researcher and machine learning engineer specialising in computer vision, deep learning, graph neural networks and autonomous racing.">
   <meta name="author" content="Kamal Hussain">
   <meta name="theme-color" content="#0f1a2e">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -1357,6 +1358,25 @@
       gap: 12px;
     }
 
+    .contact-actions .btn {
+      min-height: 46px;
+      padding: 12px 20px;
+      gap: 9px;
+    }
+
+    .contact-actions .btn i {
+      font-size: 16px;
+    }
+
+    .contact-actions .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .contact-actions .btn-ghost:hover {
+      border-color: #93b8ff;
+      background: rgba(255,255,255,.12);
+    }
+
     .contact-actions .btn-primary {
       box-shadow: 0 10px 24px -6px rgba(37,99,235,.6);
     }
@@ -2246,11 +2266,48 @@
         collaborative opportunities? I would be glad to connect.
       </p>
       <div class="contact-actions">
-        <a href="assets/WhatApp.jpeg" class="btn btn-ghost" target="_blank" rel="noopener">WhatsApp ↗</a>
-        <a href="mailto:kh.116179@gmail.com" class="btn btn-primary">Email me</a>
-        <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/" class="btn btn-ghost" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://github.com/kamal786-khp" class="btn btn-ghost" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="assets/kamal_Resume.pdf" class="btn btn-ghost" target="_blank" rel="noopener">CV ↗</a>
+        <a href="assets/WhatApp.jpeg"
+           class="btn btn-ghost"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Contact me on WhatsApp">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+          WhatsApp <span class="arrow">↗</span>
+        </a>
+
+        <a href="mailto:kh.116179@gmail.com?subject=Professional%20Inquiry"
+           class="btn btn-primary"
+           aria-label="Send me an email">
+          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+          Email me
+        </a>
+
+        <a href="https://www.linkedin.com/in/kamal-hussain-22b59416b/"
+           class="btn btn-ghost"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Visit my LinkedIn profile">
+          <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+          LinkedIn <span class="arrow">↗</span>
+        </a>
+
+        <a href="https://github.com/kamal786-khp"
+           class="btn btn-ghost"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Visit my GitHub profile">
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+          GitHub <span class="arrow">↗</span>
+        </a>
+
+        <a href="assets/kamal_Resume.pdf"
+           class="btn btn-ghost"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Open my CV">
+          <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+          Download CV <span class="arrow">↗</span>
+        </a>
       </div>
     </div>
   </div>
